@@ -1,0 +1,100 @@
+# Copyright (C) 2002 Stefan Sinnige.
+# 
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+# 
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+# 
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+include ../config.make
+
+EMUDIR=/cygdrive/s/epoc32/release/wins/deb
+CFLAGS=-nologo -GX -GR -Zp4 -MLd -W4 -Zi -Od -X -D_DEBUG
+EEXE=../lib/emu/eexe.o
+ECRT0=../lib/emu/ecrt0.o
+LDFLAGS=-nologo -debug -entry:_E32Startup -subsystem:windows -machine:IX86 \
+	-nodefaultlib
+LIBS= -libpath:../lib/emu -libpath:c:\progra~1\miaf9d~1\vc98\lib c99.lib \
+	euser.lib msvcxx.lib 
+LOGLIBS= -libpath:../lib/emu efsrv.lib -libpath:TestSuite/emu TestSuite.lib
+INCLUDE=$(INCLUDES) -I../include -ITestSuite
+OBJECTS=	emu/test.o \
+		emu/test-ctype.o \
+    		emu/test-errno.o \
+		emu/test-fenv.o \
+		emu/test-float.o \
+		emu/test-inttypes.o \
+		emu/test-iso646.o \
+		emu/test-limits.o \
+		emu/test-locale.o \
+		emu/test-math.o \
+		emu/test-setjmp.o \
+		emu/test-stdarg.o \
+		emu/test-stdbool.o \
+		emu/test-stddef.o \
+		emu/test-stdint.o \
+		emu/test-stdio.o \
+		emu/test-stdlib.o \
+
+all: prerequisites emu/test.exe emu/test-assert.exe
+
+run: emu/test.exe
+	cp ../lib/emu/c99.dll $(EMUDIR)
+	cp $< $(EMUDIR)
+	cd $(EMUDIR) && $(EMUDIR)/test.exe
+	tail $(EMUDIR)/../../../Wins/C/episode.txt
+
+run-assert: emu/test-assert.exe
+	cp ../lib/emu/c99.dll $(EMUDIR)
+	cp $< $(EMUDIR)
+	cd $(EMUDIR) && $(EMUDIR)/test-assert.exe
+
+run-debug: emu/test.exe
+	cp ../lib/emu/c99.dll $(EMUDIR)
+	cp $< $(EMUDIR)
+	$(MSDEBUGGER) -ee c++ -Q \
+	 -i `cygpath -w -s $(EMUDIR)` \
+	 -srcpath "`cygpath -w -s $(CURDIR)`;`cygpath -w -s $(CURDIR)/../src`" \
+	 -c ".open test.c" \
+	 `cygpath -w -s $(EMUDIR)/test.exe` 
+
+clean:
+	rm -f emu/*.o emu/*.exe emu/*.idb emu/*.ilk emu/*.pdb *.pdb
+	rm -f *.ncb *.opt *.plg
+
+distclean: clean
+	rm -f test.dsp test.dsw
+
+emu/%.exe: $(OBJECTS) 
+	$(MSDEVLD) $(EEXE) $(ECRT0) $(LDFLAGS) -out:$@ $^ $(LIBS) $(LOGLIBS)
+
+emu/%.o: %.c
+	$(MSDEVCC) -c $(CFLAGS) $(INCLUDE) -Fo$@ $<
+
+emu/%.o: %.cpp
+	$(MSDEVCC) -c $(CFLAGS) $(INCLUDE) \
+	-D__DLL__ -D__WINS__ -D__VC32__ -I../src/include/epoc32 \
+	-Fo$@ $<
+
+emu/test-assert.exe: emu/test-assert.o
+	$(MSDEVLD) $(EEXE) $(ECRT0) $(LDFLAGS) -out:$@ $^ $(LIBS)
+
+emu/test-complex.o: override CFLAGS += -TP
+
+prerequisites:
+
+#prerequisites: ../lib/emu/kernel32.lib
+
+#../lib/emu/kernel32.lib:
+#	cp $(MSDEVDIR)/lib/kernel32.lib ../lib/emu/kernel32.lib
+	
+# vi: ai noexpandtab
+

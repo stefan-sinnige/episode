@@ -1,0 +1,74 @@
+--- orig/binutils-2.12.1/binutils/dlltool.c	2002-05-11 20:31:56.000000000 +0200
++++ patched/binutils-2.12.1/binutils/dlltool.c	2003-12-04 09:37:13.000000000 +0100
+@@ -2432,33 +2432,16 @@
+ 	    case IDATA4:
+ 	    case IDATA5:
+ 	      /* An idata$4 or idata$5 is one word long, and has an
+-		 rva to idata$6 */
++		 rva to idata$6. In order to make sure that lookups
++                 occur with the ordinal only (and not by name), we
++                 do only support that right here. */
+ 
+ 	      si->data = xmalloc (4);
+ 	      si->size = 4;
+-
+-	      if (exp->noname)
+-		{
+-		  si->data[0] = exp->ordinal ;
+-		  si->data[1] = exp->ordinal >> 8;
+-		  si->data[2] = exp->ordinal >> 16;
+-		  si->data[3] = 0x80;
+-		}
+-	      else
+-		{
+-		  sec->reloc_count = 1;
+-		  memset (si->data, 0, si->size);
+-		  rel = xmalloc (sizeof (arelent));
+-		  rpp = xmalloc (sizeof (arelent *) * 2);
+-		  rpp[0] = rel;
+-		  rpp[1] = 0;
+-		  rel->address = 0;
+-		  rel->addend = 0;
+-		  rel->howto = bfd_reloc_type_lookup (abfd, BFD_RELOC_RVA);
+-		  rel->sym_ptr_ptr = secdata[IDATA6].sympp;
+-		  sec->orelocation = rpp;
+-		}
+-
++              si->data[0] = exp->ordinal ;
++              si->data[1] = exp->ordinal >> 8;
++              si->data[2] = exp->ordinal >> 16;
++              si->data[3] = 0x80;
+ 	      break;
+ 
+ 	    case IDATA6:
+--- orig/binutils-2.12.1/ld/emultempl/pe.em	2002-01-05 14:14:00.000000000 +0100
++++ patched/binutils-2.12.1/ld/emultempl/pe.em	2003-12-04 09:37:13.000000000 +0100
+@@ -34,6 +34,9 @@
+    the correct entry point by default. */
+ 
+ #define TARGET_IS_${EMULATION_NAME}
++#ifdef TARGET_IS_arm_epoc_pe
++#define TARGET_IS_armpe
++#endif
+ 
+ /* Do this before including bfd.h, so we prototype the right functions.  */
+ #ifdef TARGET_IS_arm_epoc_pe
+@@ -93,15 +96,15 @@
+ #undef NT_EXE_IMAGE_BASE
+ #undef PE_DEF_SECTION_ALIGNMENT
+ #undef PE_DEF_FILE_ALIGNMENT
+-#define NT_EXE_IMAGE_BASE		0x00010000
++#define NT_EXE_IMAGE_BASE		0x00400000
+ #ifdef TARGET_IS_armpe
+-#define PE_DEF_SECTION_ALIGNMENT	0x00001000
++#define PE_DEF_SECTION_ALIGNMENT	0x00000010
+ #define	PE_DEF_SUBSYSTEM		9
+ #else
+ #define PE_DEF_SECTION_ALIGNMENT	0x00000400
+ #define	PE_DEF_SUBSYSTEM		2
+ #endif
+-#define PE_DEF_FILE_ALIGNMENT		0x00000200
++#define PE_DEF_FILE_ALIGNMENT		0x00000010
+ #endif
+ 
+ static void gld_${EMULATION_NAME}_set_symbols PARAMS ((void));

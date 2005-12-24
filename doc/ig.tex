@@ -1,0 +1,2507 @@
+\documentclass[11pt,a4paper]{book}
+\usepackage{makeidx}
+\usepackage[pdftex]{color}
+\usepackage[pdftex,linktocpage,colorlinks,plainpages=false]{hyperref}
+
+\makeindex
+
+\catcode`\@=11
+
+% =========================================================================
+% New environments: 
+%
+%	structure
+%		Displays a descriptive structure (using \field) where the
+%		items are displayed as typewriter font.
+%
+% =========================================================================
+
+\newenvironment{structure}
+  {\vskip 15pt \par\noindent\ignorespaces}
+  {\vskip 15pt \par\noindent\ignorespacesafterend}
+\newcommand\field[1]{%
+  \goodbreak\par\noindent\texttt{#1}%
+  \nobreak\par\noindent\hangindent=30pt\hangafter=0}
+
+% =========================================================================
+% Helper commands for formatted indexing:
+%
+%	\type#1
+%	\type*#1
+%		Display the type #1 and add it to the index. The
+%		starred version does not display it.
+%	\macro{#2}
+%	\macro*{#2}
+%		Display the macro #2 as tt and add it to the index.
+%		The starred version does not display the macro.
+%	\file#1
+%	\file*#1
+%		Display the file name #1 in quoted tt and add it to
+%		the index. The starred version does not display it.
+%	\function[#1]{#2}
+%	\function*[#1]{#2}
+%		Display the function #2 as tt and add it to the index.
+%		Optionally, define the class #1 if the function is a
+%		member of the class. The starred version does not
+%		display the function.
+%	\variable[#1]{#2}
+%	\variable*[#1]{#2}
+%		Display the variable #2 as tt and add it to the index.
+%		Optionally, define the class #1 if the variable is a
+%		member of the class. The starred version does not
+%		display the function.
+%	\tool#1
+%	\tool*#1
+%		Display the tool #1 and add it to the index. The
+%		starred version does not display it.
+% =========================================================================
+
+\newif\ifidxonly
+
+\def\type{%
+  \@ifnextchar *\@stype\@type}
+\def\@stype#1{%
+  \idxonlytrue\@dotype}
+\def\@type{%
+  \idxonlyfalse\@dotype}
+\def\@dotype#1{%
+  \ifidxonly{}\else{\texttt{#1}}\fi%
+  \index{#1@\texttt{#1}}}
+
+\def\macro{%
+  \@ifnextchar *\@smacro\@macro}
+\def\@smacro#1{%
+  \idxonlytrue\@domacro}
+\def\@macro{%
+  \idxonlyfalse\@domacro}
+\def\@domacro#1{%
+  \ifidxonly{}\else{\texttt{#1}}\fi%
+  \index{#1@\texttt{#1}}}
+
+\def\file{%
+  \@ifnextchar *\@sfile\@file}
+\def\@sfile#1{%
+  \idxonlytrue\@dofile}
+\def\@file{%
+  \idxonlyfalse\@dofile}
+\def\@dofile#1{%
+  \ifidxonly{}\else{\texttt{'#1'}}\fi%
+  \index{#1@\texttt{#1}}}
+
+\def\function{%
+  \@ifnextchar *\@sfunction\@function}
+\def\@function{%
+  \idxonlyfalse%
+  \@ifnextchar [\@cfunction\@ffunction}
+\def\@sfunction#1{%
+  \idxonlytrue%
+  \@ifnextchar [\@cfunction\@ffunction} 
+\def\@cfunction[#1]#2{%
+  \ifidxonly{}\else{\texttt{#1::#2}}\fi%
+  \index{#1@\texttt{#1}!#2@\texttt{#2}}}
+\def\@ffunction#1{%
+  \ifidxonly{}\else{\texttt{#1}}\fi%
+  \index{#1@\texttt{#1}}}
+
+\def\variable{%
+  \@ifnextchar *\@svariable\@variable}
+\def\@variable{%
+  \idxonlyfalse%
+  \@ifnextchar [\@cvariable\@fvariable}
+\def\@svariable#1{%
+  \idxonlytrue%
+  \@ifnextchar [\@cvariable\@fvariable} 
+\def\@cvariable[#1]#2{%
+  \ifidxonly{}\else{\texttt{#1::#2}}\fi%
+  \index{#1@\texttt{#1}!#2@\texttt{#2}}}
+\def\@fvariable#1{%
+  \ifidxonly{}\else{\texttt{#1}}\fi%
+  \index{#1@\texttt{#1}}}
+
+\def\tool{%
+  \@ifnextchar *\@stool\@tool}
+\def\@stool#1{%
+  \idxonlytrue\@dotool}
+\def\@tool{%
+  \idxonlyfalse\@dotool}
+\def\@dotool#1{%
+  \ifidxonly{}\else{\texttt{#1}}\fi%
+  \index{#1@\texttt{#1}}}
+
+\catcode`\@=12
+
+% =========================================================================
+% Color Definitions
+% =========================================================================
+
+\definecolor{white}{gray}{1}
+\definecolor{lightgray}{gray}{0.75}
+\definecolor{mediumgray}{gray}{0.5}
+\definecolor{darkgray}{gray}{0.25}
+\definecolor{black}{gray}{0}
+
+% =========================================================================
+% FRONT MATTER
+% =========================================================================
+
+\begin{document}
+
+\frontmatter
+
+\begin{titlepage}
+\begin{flushright}
+{\LARGE Episode}
+\vskip 1em
+{large Implementation Guide}
+\vskip 2em
+{Stefan Sinnige}
+\end{flushright}
+\end{titlepage}
+
+\vfill
+\noindent
+Copyright \copyright 2003, Stefan Sinnige.
+\vskip 2em
+This book has been typeset in \LaTeXe.
+\newpage
+
+\tableofcontents
+
+% =========================================================================
+% MAIN MATTER
+% =========================================================================
+
+\mainmatter
+
+% =========================================================================
+
+\chapter{Introduction}
+
+\section{Installation}
+
+\section{Directory Structure}
+
+\chapter{Header files}
+
+The header files that are defined in this product are all structured in
+a similar manner and resolve issues in a consistent way. This chapter
+discusses the common header file structure and the resolution of some
+issues.
+
+\section{Multiple inclusions}
+\index{multiple inclusion of header files}
+\index{header files!multiple inclusion}
+
+\section{Type redefinitions}
+\label{sec:typeredefinitions}
+\index{type redefinitions}
+\index{redefinition of types}
+
+Some header files define type definitions and macros that are defined in
+other header files as well (for example, the \texttt{size\_t} is defined in
+multiple header files). All these definitions have to be exactly the
+same and only defined once during compilation. This means that when these
+types are defined in multiple header files, they are quarded with an
+\texttt{\#ifndef} / \texttt{\#endif} with an internally defined macro whose 
+naming convention is \texttt{\_\_}\textit{<type-name>}. For example,
+the definition of the \texttt{size\_t} becomes
+\begin{verbatim}
+    #ifndef __size_t
+    #define __size_t
+    typedef unsigned int size_t;
+    #endif
+\end{verbatim}
+
+% =========================================================================
+
+\chapter{GNU Compiler Suite Patches}
+\index{GNU Compiler Suite}
+
+The GNU C/C++ compiler suite delivered as part of the package is 
+version 2.95.3 and is only used for targetting the ARM. Eventhough the
+standard version of this compiler suite targets the ARM hardware, it
+still had to be adapted to address certain issues. These chanegs will be
+outlined in detail in this section. Furthermore, the associated binary
+utilities (version 2.12.1) has to be adapated slightly as well.
+
+\section{\texttt{dlltool}}
+\tool*{dlltool}
+The import library~\index{import library} created by the \tool{dlltool} 
+has a \texttt{\.idata} section that lists all the function entries of the 
+DLL. This can be presented by the name of the function or by an 
+ordinal~\index{ordinal}. By default, the \tool{dlltool} represents the entry 
+by name unless the name is not known. However, \tool{petran} only operates on 
+ordinals! This means that the \tool{dlltool} has to be patched such that it 
+always represents the entries by their ordinal instead of the name.
+
+\section{\texttt{GCC Makefile}'s}
+\tool*{GCC}
+Various \texttt{Makefile}'s have been patched to ensure that the entire
+suite can be created and installed automatically. The main \texttt{Makefile}
+that is located in the root of the compiler suite directory is patched such
+that only the basic GCC compiler suite is created and not the other modules,
+like \texttt{libio} and \texttt{libstdc++}.
+
+The \texttt{Makefile} located in the \texttt{gcc} directory is patched to
+fix a problem with an include path, add specific compiler options for
+compiling \file{libgcc.a} and to remove the compilation of the 
+\texttt{libgcc1-test} application.
+
+\section{\texttt{gcc/configure}}
+The patch for this file will add the \texttt{arm-epoc-pe} target and specifies
+the new target files to be included in the cross-compilation. 
+
+\section{gcc/cccp.c}
+When opening files, they have to be opened as text files. The patch that has
+been applied ensures that this happens. Failing to do so might have problems
+by detecting a line continuator (back-slash followed by a new-line) in, for
+example, hash-define statements.
+
+\section{ARM-EPOC code generation}
+The definition of the target machine is defined in the \texttt{gcc/config/arm}
+directory and involves the \file{arm.h}, \file{epoc.h}, \file{pe.c}, 
+\file{pe.h} and \file{t-pe} files. Of these files, the \file{arm.h} and
+\file{t-pe} were already defined but needed patching; and the other files
+are added.
+
+\subsection{\texttt{gcc/config/arm.h}}
+\file*{arm.h}
+This file is slightly patched to solve preprocessor redefinition problems.
+
+\subsection{\texttt{gcc/config/t-pe}}
+\file*{t-pe}
+This file is slightly patched to disable compilation of the hard-float
+\file{libgcc.a}. No multilib compilation will be performed.
+
+\subsection{\texttt{gcc/config/epoc.h}}
+\file*{epoc.h}
+This new file defines the specific ARM-EPOC target machine related macros that
+are used during the generation of code. It defines the parameters to be
+passed on to the sub-components of the GCC compiler (the pre-processor,
+assembler and linker) such that these operate with the correct command-line
+settings. 
+
+Furthermore, it defines a couple of data type definitions: the default
+type for a \type{char} is a \type{signed char} and the type for \type{size\_t}
+is defined to be equal to \type{unsigned int}.
+
+It also defines the sections that can are to be used by the compiler and 
+these include
+
+\begin{tabular}{ll}
+  \type{.text}    & Instructions, jump tables and read-only data. \\
+  \type{.data}    & Writable initialized data. \\
+  \type{.bss}     & Writable uninitialized data. \\
+  \type{.rdata}   & Read-only data. \\
+  \type{.ctors}   & Global constructors. \\
+  \type{.dtors}   & Global destructors. \\
+  \type{.drectve} & Special linker directives. This section is removed from 
+                    the final output. \\
+\end{tabular}
+
+\noindent
+Finally, the file contains a range of assembler output functions that is used 
+by the code generator. Refer to the GCC target macros section in the 
+documentation (the file \texttt("tm.texi") in the distribution) and the
+comments within the \texttt{epoc.h} file for more detailed information.
+
+\subsection{\texttt{pe.h} and \texttt{pe.c}}
+\file*{pe.h}
+\file*{pe.c}
+These two new files have been added to support PE object format for the
+EPOC. These define macros and functions to support the generation of
+correct assembler code. These two files have been taken from a later
+release of GCC and slightly patched to accomodate the EPOC target machine.
+Refer to the GCC target macros section in the documentation (the file 
+\texttt("tm.texi") in the distribution) and the comments within the 
+\texttt{pe.h} and \texttt{pe.c} files for more detailed information.
+
+\section{RTTI and exception handling}
+\index{run-time type information|see{RTTI}}
+\index{RTTI}
+
+The original EPOC SDK (and alo later versions) do not support RTTI 
+(Run-time Type Information) and exception handling. In fact, EPOC devises its 
+own scheme of simulated exception handling and tries to enforce that coding 
+style to the programmer.
+That is perfectly allright to do so (as their libraries have been
+designed and implemented in the same way) but has disadvantages. It does
+make the code not easy portable and it makes porting applications to the
+EPOC platform more difficult. Furthermore, the style enforces the
+programmer to work in an environment that is becoming more and more out
+of date as RTTI and exception handling becomes better supported and
+accepted.
+
+\subsection{GCC provided implementation}
+The RTTI as it has been implemented by the
+official GNU distribution cannot be used as such within the EPOC target
+environment. The main one being that the type information objects that
+are generated by the compiler reside in the writable data section. For
+each new type detected during compilation, the compiler reserves an
+uninitialized object that is large enough to hold the \type{type\_info}
+object. Furthermore, an initialization routine is emitted that 
+initializes this object with the appropriate information (using placement
+\function{new}) and that also returns the address of this object. 
+Whenever (at run-time!) the type information is required for a certain
+type, its initialization routine is invoked which will initialize the
+object (if it has not been done before) and returns its address. 
+
+This type information is also used with dynamic casting (the C++
+\function{dynamic\_cast} operator and that has an effect on the
+information to be stored in the \type{type\_info} object. Since 
+\texttt{class} types require more information (for example to hold the
+information of its inhertited base classes) than the type information
+of a \texttt{int} type, the \type{type\_info} class is in fact a base
+class for type-specific derived classes that may or may not store more
+information. These specific classes are internally defined.
+
+This whole concept fails within the EPOC environment for a number of
+reasons. The main reason being that the implementation of RTTI requires
+a writable data segment which indicates that it cannot be used within
+DLLs. Other reasons are the larger run-time overhead (invoking the
+intialization routines) and the increase in the code size which is quite
+significant, certainly for a memory strict PDA. 
+
+\subsection{Improved and EPOC compatible implementation}
+An improved implementation has been designed that construct the 
+\type{type\_info} objects at compile time. This makes it possible to
+create static constant objects that reside in the non-writable code
+segment and therefore solves the major problem. Other advantages are that
+there is no need for initialization routines (in fact, the address to
+the type information object is returned without the use of any intermediate
+fucntion) which also has a great impact on reducing the code size compared
+to the original implementation. In fact, the implementation is not limited
+to the EPOC target machine but can also be applied to other target machine
+as well. The whole implementation, for example, has been accomplished
+on the i386 platform first.
+
+The actual patches have been applied to the \file{rtti.c}, \file{rtti.h},
+\file{tinfo.cc}, \file{tinfo.h} and \file{typeinfo} files. It is out of
+the cope to go into detail of these patches.
+
+\section{Static data in \texttt{libgcc.a}}
+\file*{libgcc.a}
+The implementation of the \file{libgcc.a} library provided by the GNU
+compiler suite defines a few writable data constructs that cannot be
+used as these constructs would appear in the DLL. EPOC does not allow
+writable static data in the DLL (other than the TLS~\index{TLS}) such
+that these constructs has to be rewritten such that they do not appear 
+in the \texttt{.data} or \texttt{\.bss} data sections.
+This section describes all these changes related to this.
+
+\subsection{\texttt{gcc/config/fp-bit.c}}
+\file*{fp-bit.c}
+This file defines the \function{nan} function that returns a pointer to
+a memory block defined as \texttt{static} in the function:
+\begin{verbatim}
+    static fp_number_type *nan
+    nan ()
+    {
+        static fp_number_type thenan;
+        return &thenan;
+    }
+\end{verbatim}
+This has the effect that the memory to hold \texttt{thenan} is placed in
+the \texttt{.bss} segment (uninitialized data) which is not allowed if we
+wish to use this function inside a DLL. 
+This is solved by putting the data initialized in a read-only data segment
+(the \texttt{.rdata} segment) in the following way:
+\begin{verbatim}
+    const static fp_number_type thenan =
+            {CLASS_SNAN, 0, 0x7F8, 0xCFFFFF};
+
+    static fp_number_type *nan
+    nan ()
+    {
+        return &thenan;
+    }
+\end{verbatim}
+Note that the implementation defines a NaN for both \type{float} and
+\type{double} types, but the patch is the same.
+
+\subsection{\texttt{gcc/cp/new.cc} and \texttt{gcc/cp/new1.cc}}
+\file*{new.cc}
+\file*{new1.cc}
+Part of this file is the control of the global \type{new\_handler} that
+can be set to any user-defined handler. This means that the storage space
+to maintain this information is in a writable data section. Until there is
+a solution available to solve this issue, the support of this handler
+type and the associates \function{set\_new\_handler} function have been
+removed.
+
+\subsection{\texttt(gcc/libgcc2.c} and \texttt{gcc/cp/exception.cc}}
+\file*{libgcc2.c}
+\file*{exception.cc}
+Some constructs of these files declare static data that are used to control
+the terminate handler and that are used with excpetion handling. In all these
+cases, the static data and their associated functions are removed from these
+files and moved to the DLL instead. In that case, the static data now resides
+in the TLS (see also \ref{TLS}) and is therefore safe. The associated
+functions are rewritten to access this TLS data and to behave in the same
+manner as their original counterparts.
+
+% =========================================================================
+
+\chapter{Dynamic Link Library}
+\index{Dynamic Link Library|see{DLL}}
+\index{DLL} 
+
+Epsiode is implemented as a dynamically linked 
+library (DLL). This has the advantage that the code size of the applications 
+using it is small and that only one copy is loaded in memory, even though
+multiple threads may make use of it. The sharing of the code segments among
+the threads is not an issue as they are only readable and cannot be changed, 
+but data segments can not be used by a DLL as that would mean that all the
+threads share the same data. Therefore, a DLL can only contain read-only
+segments (\verb+.text+ or \verb+.rdata+ segments).
+
+However, many operating systems (including EPOC and Microsoft Windows)
+reserve a small amount of memory per thread per DLL as soon as the DLL
+is attached that can be controlled by the DLL. Special functions can be 
+invoked by the functions in the DLL code segment that can reveal the address 
+of this memory of the \emph{calling thread}. This memory is
+known as the thread-local storage (or TLS in short) and is large enough to
+hold a pointer value. 
+
+\section{Thread-Local Storage}
+\index{Thread local storage|see{TLS}}
+\index{TLS}
+This memory is writable and accessible from within the DLL. At the point when
+the DLL is attached to a thread, it will allocate a block of memory in
+the data segment and stores the pointer to that memory in the TLS. Because
+this TLS memory is available to the functions in the DLL, the DLL can still
+use the memory in a data segment that is unique for each thread (see figure
+\ref{fig:tls}).
+
+\begin{figure}
+\setlength{\unitlength}{1mm}
+\begin{center}
+\begin{picture}(120,60)
+  \put( 0, 0){\framebox(50,50)[t]{}}
+  \put( 0,40){\makebox(50,10){DLL ({\tt .text})}}
+  \put(20,32){\makebox(20,5){\tiny\tt Dll::SetTLS}}
+  \put(20,30){\makebox(20,5){\tiny\tt Dll::TLS}}
+  \put(70, 0){\framebox(50,50)[t]{}}
+  \put(70,40){\makebox(50,10){Thread ({\tt .text .data})}}
+  \put(90,10){\framebox(10,10){}}
+  \put(70, 0){\makebox(50,10){\tiny\tt struct \_\_tls}}
+  \put(90,30){\framebox(10,5){\tiny\tt tls}}
+  \thicklines
+  \put(95,30){\vector(0,-1){10}}
+  \put(40,32.5){\vector(1, 0){50}}
+\end{picture}
+\end{center}
+\caption{Dynamic link libraries and thread-local storage.}
+\label{fig:tls}
+\end{figure}
+
+The \file{dllinit.cpp} is implementing the allocation of the memory and 
+storing its address in the thread local storage at the point the DLL is 
+attached. Destruction and deallocation is performed when the DLL is
+detached from the thread. All this happens at the DLL entry function 
+(\function{E32Dll}):
+
+\function*[Dll]{SetTls}
+\function*[Dll]{Tls}
+\type*{struct \_\_tls}
+\begin{verbatim}
+    int E32Dll (TDllReason reason)
+    {
+        struct __tls *tls = 0;
+        switch (reason)
+        {
+            case EDllThreadAttach:
+                tls = (struct __tls*)malloc (
+                      sizeof (struct __tls));
+                __tls_intialize(tls);
+                Dll::SetTls(tls);
+                break;
+            case EDllThreadDetach:
+                tls = (struct __tls*) Dll::Tls();
+                __tls_destruct(tls);
+                free(tls);
+                Dll::SetTls(0);
+                break;
+        }
+        return 0;
+    }
+\end{verbatim}
+This example shows that when the DLL is attached to a thread, it will
+allocate the {\tt struct \_\_tls} in the data segment using \function{malloc},
+intializes the contents of the structure (\function{\_\_tls\_initialize}) and
+stores the address of the structure in the thread local storage.
+When the DLL is detached, it will retrieve the memory pointer, destruct
+the contents of the structure (\function{\_\_tls\_destruct}) and finally
+destruct the structure itself using \function{free}.
+
+\subsection{TLS Layout}
+\index{TLS!layout}
+\type*{struct \_\_tls}
+The data structure that is allocated per thread of the Episode DLL includes
+all the data that is non constant and that is required by the GNU C/C++
+compiled code and Episode itself.
+The structure is implemented as a C structure and all members are 
+available by the DLL functions only. The following is a list of the members 
+and their description. 
+\begin{structure}
+\field{void *\variable{terminate\_func\_}(void)}
+The function pointer that points to the terminate function. Used by the
+GNU C/C++ compiled code. Defaults to \function{\_\_default\_terminate}.
+\field{void(*\variable{unexpected\_func\_})(void)}
+The function pointer that points to the unexpected error function. Used by the
+GNU C/C++ compiled code. Defaults to \function{\_\_default\_terminate}.
+\field{struct eh\_context* (*\variable{eh\_context\_func\_})(void)}
+The function pointer that points to the function that returns the exception
+handling context. Used by the GNU C/C++ compiled code. 
+Defaults to \function{eh\_context\_initialize}.
+\field{struct eh\_context* \variable{eh\_context\_static\_}}
+Pointer to the structure of the current exception handling context.
+Used by the GNU C/C++ compiled code. 
+\field{int \variable{errno\_}}
+Contains the number of the last error of any function defined in this library. 
+If there is no error, this number is equal to 0.
+\field{\type{fenv\_t} \variable{fenv\_}}
+The floating-point environment that is currently active.
+\field{\type{struct lconv} \variable{lconv\_}}
+The locale definition as it is currently active.
+\field{void *\variable{console\_}}
+The console that is used for the standard file descriptors.
+\field{{\type{FILE} *\variable{fds\_}[FOPEN\_MAX]}}
+This array holds all the open file descriptors. The first three entries are 
+always initialized to standard input, output and error.
+\field{\type{RFS} \variable{fs\_}}
+The shared File-Server session. The session will be remain connected as long 
+as the \variable{fs\_refcount\_} is larger than 0.
+\field{int \variable{fs\_refcount\_}}
+The reference count that counts the number of required sessions. As long as 
+this count is larger than 0, the File Server \variable{fs\_} will be connected.
+\field{{char \variable{tmpnam\_}[L\_tmpnam+1]}}
+The buffer that serves as a local buffer for temporary file names.
+\field{unsigned int \variable{seed\_}}
+The seed for the random generator function.
+\end{structure}
+
+\subsection{Initialization and Destruction}
+\index{TLS!initialization}
+\index{TLS!destruction}
+
+Initialization of the thread-local storage follows allocation of the
+data when the DLL is attached to the thread (\ref{TLS}). This
+is performed by the 
+\function{\_\_tls\_initialize} function that is defined in \file{tls.cpp} and
+initializes:
+\begin{itemize}
+\item the the data that is required by the GNU C/C++ compiler which includes
+the various function handlers and exception handling structures,
+\item the error number. 
+\item the floating point rounding mode.
+\item the locale information.
+\item the file descriptor array (this includes setting up the three
+predefined file descriptors \variable{stdin}, \variable{stdout} and 
+\variable{stderr}). All the remaining file descriptors are empty.
+\item the File Server reference count.
+\end{itemize}
+Destruction precedes de-allocation when the DLL is detached from the
+thread. This is performed by the
+\function{\_\_tls\_destruct} function that is defined in \file{tls.cpp} and
+de-allocates any memory that is maintained by the DLL and includes:
+\begin{itemize}
+\item the file descriptors and any locally owned buffer,
+\item the closing of the File Server session when the reference count 
+still not equal to zero.
+\end{itemize}
+
+\subsection{Accessing TLS Data}
+\index{TLS!accessing}
+
+Any time, a function in the DLL wishes to access thread local data, it
+has to acquire the thread local storage and treat the contents as a 
+pointer to the \type{struct \_\_tls}:
+\function[Dll]{Tls}
+\type{struct \_\_tls}
+\begin{verbatim}
+	struct __tls *tls = (struct __tls*) Dll::Tls();
+\end{verbatim}
+The structure is only defined \emph{internally} and can therefore only be
+used by the function of the DLL. 
+
+% Part  =================================================================
+
+\part{Library Implementation}
+
+% Chapter =================================================================
+
+\chapter{Diagnostics \texttt{assert.h}}
+\file*{assert.h}
+
+This header file only defines the \function{assert} macro that is expanded to
+something meaningful when \variable{NDEBUG} is not defined. In that case, the
+macro will be expanded to a function call to the internal \function{\_\_assert}
+function that takes the file name, line number, function name and
+expression as argument. Note that the function name can only be expanded
+in the GNU C/C++ environment. The internal \function{\_\_assert} function is
+implemented in \file{assert.cpp} and prints an error string to the
+\function{stderr} indication that an assertion failed and the location it 
+happened. After that, it will invoke the \function[User]{Abort} function 
+provided by the Symbian toolkit which will actually abort the application.
+
+% Chapter =================================================================
+
+\chapter{Complex Arithmetic \texttt{complex.h}}
+\file*{complex.h}
+
+This header is partially supported, due to lack of support in Visual C
+of the base \type{complex} type. In both cases, the \macro{complex} is a 
+macro that expands to \macro{\_Complex}. This in turn is a macro that
+expands to \type{\_\_complex\_\_} which is the natively supported complex
+type definition in the ARM environment and a class type in the WINS
+environment.
+
+The macro \macro{I} expands to \type{\_Complex\_I} that in the ARM environment
+expands to the constant \texttt{1.0iF} and in the WINS environment to
+an instance of the class initialized to have a $0$ real value and a $1$
+imaginary value.
+
+\noindent
+The basic operations are implemented as:
+\begin{center}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{|l|l|} \hline
+{\bf Operation} & {\bf Calculation} \\ \hline
+$(x+iy) + (u+iv)$ 
+    & $(x+u)+i(y+v)$ \\ \hline
+$(x+iy) - (u+iv)$ 
+    & $(x-u)+i(y-v)$ \\ \hline
+$(x+iy) * (u+iv)$  
+    & $(xu-yv)+i(xv+yu)$ \\ \hline
+$(x+iy) / (u+iv)$  
+    & ${(xu+yv)\over(u^2+v^2)}+i{(yu-xv)\over(u^2+v^2)}$ \\ \hline
+\end{tabular}
+\end{center}
+
+\section{Trigonometric and hyperbolic functions}
+
+\noindent
+The trigonometric and hyperbolic functions are implemented as:
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|l|} \hline
+{\bf Operation} & {\bf Calculation} \\ \hline
+\function{cacos}{\tt(}$z${\tt)} 
+    & ${\pi \over 2} + i\ln(iz+\sqrt{1-z^2})$ \\ \hline
+\function{casin}{\tt(}$z${\tt)} 
+    & $-i\ln(iz+\sqrt{1-z^2})$ \\ \hline
+\function{catan}{\tt(}$z${\tt)} 
+    & $-i\ln({1 \over 2}i(\ln(1-iz) - \ln(1+iz))$ \\ \hline
+\function{ccos}{\tt(}$x+iy${\tt)} 
+    & $\cos(x)\cosh(y) - i(\sin(x)\sinh(y))$ \\ \hline
+\function{csin}{\tt(}$x+iy${\tt)} 
+    & $\sin(x)\cosh(y) + i(\cos(x)\sinh(y))$ \\ \hline
+\function{ctan}{\tt(}$x+iy${\tt)} 
+    & $(\sin(2x) + i\sinh(2y)) / (\cos(2x) + \cosh(2y))$ \\ \hline
+\function{cacosh}{\tt(}$x+iy${\tt)} 
+    & $\ln(z + \sqrt{z-1}\sqrt{z+1})$ \\ \hline
+\function{casinh}{\tt(}$x+iy${\tt)} 
+    & $\ln(z + \sqrt{z^2+1})$ \\ \hline
+\function{catanh}{\tt(}$x+iy${\tt)} 
+    & $ {1 \over 2 } (\ln(1+z) - \ln(1-z))$ \\ \hline
+\function{ccosh}{\tt(}$x+iy${\tt)} 
+    & $\cosh(x)\cos(y) + i\sinh(x)\sin(y)$ \\ \hline
+\function{csinh}{\tt(}$x+iy${\tt)} 
+    & $\sinh(x)\cos(y) + i\cosh(x)\sin(y)$ \\ \hline
+\function{ctanh}{\tt(}$x+iy${\tt)} 
+    & $(\sinh(2x) + i\sin(2y)) / (\cosh(2x) + \cos(2y))$ \\ \hline
+\end{tabular}
+\end{center}
+
+\section{Exponential and logarithmic functions}
+
+\noindent
+The exponential and logarithmic functions are implemented as:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|l|} \hline
+{\bf Operation} & {\bf Calculation} \\ \hline
+\function{cexp}{\tt(}$x+iy${\tt)} 
+    & $ e^x \cos(y + i \sin(y))$ \\ \hline
+\function{clog}{\tt(}$x+iy${\tt)} 
+    & $\cases{$log$(-x)+i\pi & $y=0$ and $x<0$\cr 
+              $log$(\mid x+iy \mid) + i$arg$(z) & otherwise \cr}$ \\ \hline
+\end{tabular}
+\end{center}
+
+\section{Power and absolute-value functions}
+
+\noindent
+The power and absolute functions are implemented as:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|l|} \hline
+{\bf Operation} & {\bf Calculation} \\ \hline
+\function{cabs}{\tt(}$x+iy${\tt)} 
+    & $\sqrt{x^2+y^2}$ \\ \hline
+\function{cpow}{\tt(}$w$,$z${\tt)} 
+    & $e^{z \ln(x)}$ \\ \hline
+\function{csqrt}{\tt(}$z${\tt)} 
+    & $z^{1 \over 2}$ \\ \hline
+\end{tabular}
+\end{center}
+
+\section{Manipulation functions}
+
+\noindent
+The manipulation functions are implemented as:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|l|} \hline
+{\bf Operation} & {\bf Calculation} \\ \hline
+\function{carg}{\tt(}$x+iy${\tt)} 
+    & $tan^{-1}({y \over x})$ \\ \hline
+\function{cimag}{\tt(}$x+iy${\tt)} 
+    & $y$ \\ \hline
+\function{conj}{\tt(}$x+iy${\tt)} 
+    & $x-iy$ \\ \hline
+\function{cproj}{\tt(}$x+iy${\tt)} 
+    & ${2x \over x^2 + y^2 +1} + {2y \over x^2 + y^2 + 1}$ \\ \hline
+\function{creal}{\tt(}$x+iy${\tt)} 
+    & $x$ \\ \hline
+\end{tabular}
+\end{center}
+
+\noindent
+Note that an implemention is available for both the ARM as for the WINS
+environment with the difference being that the ARM implementation is completely
+C based, while the WINS implementation is C++ based. The ARM environment
+uses the native GNU C defined complex types which is simulated by a class
+in the WINS environment. 
+
+In order to make portable code that runs both for the ARM and for the WINS
+environemnt utilising the available implementation, the following rules must 
+be met:
+\begin{itemize}
+\item Must be compiled with the C++ compilers
+\item Instead of using \type{double complex}, the internally defined 
+\type{\_\_DOUBLE\_COMPLEX} must be used. This is expanded to the native
+\type{double complex} in the ARM environment and to the \type{\_\_complex\_\_}
+class in the WINS environment.
+\end{itemize}
+
+% Chapter =================================================================
+
+\chapter{Character Handling \texttt{ctype.h}}
+\file*{ctype.h}
+\file*{ctype.c}
+
+\section{Character classification functions}
+
+The information that defines to what class a certain character belongs to
+is stored in one static 256-entry array of 16-bit value called 
+\variable{\_\_ctype}.
+Each entry is indexed by the character-code and contains a 16-bit bitmap
+of which each bit indicates of that character belongs to that class or not.
+The classification functions 
+\function{isalnum}, \function{isalpha}, \function{isblank}, \function{iscntrl},
+\function{isdigit}, \function{isgraph}, \function{islower}, \function{isprint},
+\function{ispunct}, \function{isspace}, \function{isupper} and 
+\function{isxdigit} are implemented by examining the 
+corresponding bit in the \type{\_\_ctype} array for a specific character.
+
+\section{Character mapping functions}
+
+The \function{tolower} and \function{toupper} functions are basic ASCII 
+character code conversion routines to convert to a lower-case character or 
+to an upper-case character.
+
+% Chapter =================================================================
+
+\chapter{Errors \texttt{errno.h}}
+\file*{errno.h}
+\file*{errno.cpp}
+
+The error number is stored in the thread-local storage (\ref{TLS}) 
+and is therefore thread-specific. This means that in order to return
+the error number with the 
+\variable{errno} macro the number has to be retrieved via the TLS. Therefore,
+the implementation of the \variable{errno} macro is in fact a call to the
+\function{\_\_errno} function which returns the \variable{errno\_} field of the
+\type{struct \_\_tls} structure.
+
+Additionally, only functions that are defined within the Episode library
+are allowed to set this error number. Therefore, the internal 
+\function{\_\_seterrno} function is defined that sets the \variable{errno\_} 
+field of the \type{struct \_\_tls} structure. 
+
+\textbf{\color{red}{TODO: Add list of error numbers.}}
+
+% Chapter =================================================================
+
+\chapter{Floating-point Environment \texttt{fenv.h}}
+\file*{fenv.h}
+\file*{fenv.cpp}
+
+The EPOC device is not equipped with a floating-point unit and therefore
+it does not implement foating-point exceptions. This implies that the
+\type{fexcept\_t} type (which is a type-definition of an internally defined
+\type{struct \_\_fexcept\_t}) is a dummy type. It is defined but never used.
+This also implies that the 
+\variable{FE\_DIVBYZERO}, \variable{FE\_INEXACT}, \variable{FE\_INVALID}, 
+\variable{FE\_OVERFLOW} and \variable{FE\_UNDERFLOW} macros are not defined. 
+However, the \variable{FE\_ALLEXCEPT} macro is defined and equal to zero. 
+Furthermore, all related functions \function{feclearexcept}, 
+\function{feraiseexcept}, \function{fegetexceptflag}, 
+\function{fesetexceptflag} and \function{fetestexcept} are declared but have an
+empty implementation.
+
+The floating-point environment only maintains the current rounding mode. This
+is stored in the \type{fenv\_t} type which is internally defined as 
+\type{struct \_\_fenv\_t}. This type only carries one data member, the rounding
+mode. All rounding modes are supported such that all the 
+\function{FE\_DOWNWARD}, \function{FE\_TONEAREST}, \function{FE\_TOWARDZERO} and
+\function{FE\_UPWARD} macros are defined. An additional macro is defined that
+is not supported by the \textbf{NEED REFERENCE} and implements the rounding
+away from zero, \function{FE\_AWAYZERO}.
+The floating-point environment is regulated per thread and is located in the
+thread-local storage (\ref{TLS}). This means that the 
+\function{fegetround}, \function{fesetround}, \function{fegetenv} and 
+\function{fesetenv} functions directly manipulate the \variable{fenv\_} member 
+of the \type{struct \_\_tls} structure.
+
+The \function{feholdexcept} and \function{feupdateenv} are implemented via
+\function{fegetenv} and \function{fesetenv}.
+
+% Chapter =================================================================
+
+\chapter{Characteristics of Floating types \texttt{float.h}}
+\file*{float.h}
+\index{floating point}
+\index{floating point!float@\texttt{float}|see{\texttt{float}}}
+\index{floating point!double@\texttt{double}|see{\texttt{double}}}
+\index{floating point!long double@\texttt{long double}|see{\texttt{long double}}}
+\index{floating point!IEEE 754}
+
+The floating-point types that are supported by the EPOC device is the
+same as that are supported by the WINS platform. Both support the 
+IEEE~754~\index{IEEE 754}
+single and double precision formats. The single precision format is four
+bytes long and implements the \type{float} type. The double precision format 
+is eight bytes long and implements the \type{double} and \type{long double}
+types. The exact format of these two types are defined in Table 
+\ref{tab:precision}. This table defines the number of bits each part occupies.
+The most significant bit is the sign bit where a value of \texttt{1} indicates
+a negative number. Following the sign is the exponent base 2. The exponent
+is biased with half their value such that the exponent value has to be
+subtracted with their bias to get to their actual value. Finally, the mantisse
+defines the fraction base 2 of the value between $1 \leq mantisse < 2$. 
+
+\begin{table}
+\begin{center}
+\begin{tabular}{|l|r|r|r|r|}\hline
+{\bf Type} & {\bf Sign} & {\bf Exponent} & {\bf Mantisse} & {\bf Bias} \\ \hline
+Single & 1 &  8 & 23 &  127 \\ \hline
+Double & 1 & 11 & 52 & 1023 \\ \hline
+\end{tabular}
+\end{center}
+\caption{Presision of floating point types.}\label{tab:precision}
+\end{table}
+
+All floating-point values are normalised such that the high-order bit of the
+mantisse is always one by shifting the mantisse and adjusting the exponent
+accordingly. Since the high-order bit is always one, this bit is not stored
+in the mantisse such that the floating point number is in fact represented
+as:
+\begin{displaymath}
+1.m \cdot 2^{e-b}
+\end{displaymath}
+where $m$ is the value of the mantisse, $e$ the exponent and $b$ the bias. 
+This respresentation of floating point defines the macro values as 
+presented in Table~\ref{tab:float}.
+
+\begin{table}
+\begin{center}
+\begin{tabular}{ll}
+\variable{FLT\_RADIX}       	& 2 \\
+\variable{FLT\_ROUNDS}      	& 1 \\
+\variable{FLT\_EVAL\_METHOD} 	& 0 \\
+\variable{FLT\_MANT\_DIG}    	& 24 \\
+\variable{FLT\_DIG}         	& 6 \\
+\variable{FLT\_EPSILON}     	& 1.19209290e-07F \\
+\variable{FLT\_MIN\_EXP}     	& (-125) \\
+\variable{FLT\_MIN}         	& 1.17549435e-38F \\
+\variable{FLT\_MIN\_10\_EXP}  	& (-37) \\
+\variable{FLT\_MAX\_EXP}     	& 128 \\
+\variable{FLT\_MAX}         	& 3.40282347e+38F \\
+\variable{FLT\_MAX\_10\_EXP}  	& 38 \\
+\variable{DBL\_MANT\_DIG}    	& 53 \\
+\variable{DBL\_DIG}         	& 15 \\
+\variable{DBL\_EPSILON}     	& 2.2204460492503131e-16 \\
+\variable{DBL\_MIN\_EXP}     	& (-1021) \\
+\variable{DBL\_MIN}         	& 2.2250738585072014e-308 \\
+\variable{DBL\_MIN\_10\_EXP}  	& (-307) \\
+\variable{DBL\_MAX\_EXP}     	& 1024 \\
+\variable{DBL\_MAX}         	& 1.7976931348623157e+308 \\
+\variable{DBL\_MAX\_10\_EXP}  	& 308 \\
+\variable{LDBL\_MANT\_DIG}   	& 53 \\
+\variable{LDBL\_DIG}        	& 15 \\
+\variable{LDBL\_EPSILON}    	& 2.2204460492503131e-16L \\
+\variable{LDBL\_MIN\_EXP}    	& (-1021) \\
+\variable{LDBL\_MIN}        	& 2.2250738585072014e-308L \\
+\variable{LDBL\_MIN\_10\_EXP} 	& (-307) \\
+\variable{LDBL\_MAX\_EXP}    	& 1024 \\
+\variable{LDBL\_MAX}        	& 1.7976931348623157e+308L \\
+\variable{LDBL\_MAX\_10\_EXP} 	& 308 \\
+\variable{DECIMAL\_DIG}     	& 17 \\
+\end{tabular}
+\end{center}
+\caption{Floating point characteristics.}\label{tab:float}
+\end{table}
+
+% Chapter =================================================================
+
+\chapter{Format conversion of integer types \texttt{inttypes.h}}
+\file*{inttypes.h}
+\file*{inttypes.c}
+\index{format specifiers}
+
+\section{Macros for format specifiers}
+
+All the macro format specifiers that can be used by the \function{printf}
+and \function{scanf} family are defined for 8, 16, 32 and 64 bit 
+integers. Table~\ref{tab:inttypes} defines all the macros that are defined
+for every \emph{N} equal to 8, 16, 32 and 64.
+
+\begin{table}
+\begin{center}
+\begin{tabular}{lllll}
+\function{PRId\emph{N}} 
+ & \function{PRIdLEAST\emph{N}} 
+ & \function{PRIdFAST\emph{N}}  
+ & \function{PRIdMAX\emph{N}}   
+ & \function{PRIdPTR\emph{N}}  \\ 
+\function{PRIi\emph{N}}      
+ & \function{PRIiLEAST\emph{N}} 
+ & \function{PRIiFAST\emph{N}}  
+ & \function{PRIiMAX\emph{N}}   
+ & \function{PRIiPTR\emph{N}}   \\ 
+\function{PRIo\emph{N}}      
+ & \function{PRIoLEAST\emph{N}} 
+ & \function{PRIoFAST\emph{N}}  
+ & \function{PRIoMAX\emph{N}}   
+ & \function{PRIoPTR\emph{N}}   \\ 
+\function{PRIu\emph{N}}      
+ & \function{PRIuLEAST\emph{N}} 
+ & \function{PRIuFAST\emph{N}}  
+ & \function{PRIuMAX\emph{N}}   
+ & \function{PRIuPTR\emph{N}}   \\ 
+\function{PRIx\emph{N}}      
+ & \function{PRIxLEAST\emph{N}} 
+ & \function{PRIxFAST\emph{N}}  
+ & \function{PRIxMAX\emph{N}}   
+ & \function{PRIxPTR\emph{N}}   \\ 
+\function{PRIX\emph{N}}      
+ & \function{PRIXLEAST\emph{N}} 
+ & \function{PRIXFAST\emph{N}}  
+ & \function{PRIXMAX\emph{N}}   
+ & \function{PRIXPTR\emph{N}}   \\ 
+\function{SCNd\emph{N}} 
+ & \function{SCNdLEAST\emph{N}} 
+ & \function{SCNdFAST\emph{N}}  
+ & \function{SCNdMAX\emph{N}}   
+ & \function{SCNdPTR\emph{N}}   \\ 
+\function{SCNi\emph{N}}      
+ & \function{SCNiLEAST\emph{N}} 
+ & \function{SCNiFAST\emph{N}}  
+ & \function{SCNiMAX\emph{N}}   
+ & \function{SCNiPTR\emph{N}}   \\ 
+\function{SCNo\emph{N}}      
+ & \function{SCNoLEAST\emph{N}} 
+ & \function{SCNoFAST\emph{N}}  
+ & \function{SCNoMAX\emph{N}}   
+ & \function{SCNoPTR\emph{N}}   \\ 
+\function{SCNu\emph{N}}      
+ & \function{SCNuLEAST\emph{N}} 
+ & \function{SCNuFAST\emph{N}}  
+ & \function{SCNuMAX\emph{N}}   
+ & \function{SCNuPTR\emph{N}}   \\ 
+\function{SCNx\emph{N}}      
+ & \function{SCNxLEAST\emph{N}} 
+ & \function{SCNxFAST\emph{N}}  
+ & \function{SCNxMAX\emph{N}}   
+ & \function{SCNxPTR\emph{N}}   
+\end{tabular}
+\end{center}
+\caption{Integer macro specifiers.}\label{ref:inttypes}
+\end{table}
+
+\section{Functions for greatest-width types}
+
+The \function{strtoimax} and \function{strtouimax} are implemented via
+\function{strtoll} and \function{strtoull} straightforward.
+The wide-character equivalents \function{wcstoimax} and \function{wcstouimax}
+are not supported.
+
+The \type{imaxdiv\_t} type definition is defined as a structure with two
+members of type \type{intmax\_t}. These two members define the quotient 
+and the reminder. They are only used in the \function{imaxdiv} function.
+
+The \function{imaxabs} is implemented by returning the negative of the
+value passed by parameter if that parameter is negative itself.
+
+% Chapter =================================================================
+
+\chapter{Alternative spelling \texttt{iso646.h}}
+\file*{iso646.h}
+
+The macros defined in this header file (\variable{and}, \variable{and\_eq}, 
+\variable{bitand}, \variable{bitor}, \variable{compl}, \variable{not}, 
+\variable{not\_eq}, \variable{or}, \variable{or\_eq}, \variable{xor} and 
+\variable{xor\_eq}) are simple \texttt{\#define} macros to their corresponding
+operator.
+
+% Chapter =================================================================
+
+\chapter{Size of integer types \texttt{limits.h}}
+\file*{limits.h}
+
+The integer types have the same size for the EPOC device as for the
+WINS platform. The smallest being one byte and the largest 8 bytes. 
+Internally, the WINS platform does not support the \type{long long int}
+but an integer of the same size can be achieved by the Visual Studio
+specific \type{\_\_int64} type. Table~\ref{tab:intsizes} enumerates the 
+integer types and their actual size in bytes together with their minimum
+and maximum values (signed and unsigned). 
+
+\begin{table}
+\begin{center}
+\begin{tabular}{|l|r|l|r|} \hline
+{\bf type} & {\bf Size} & {\bf Macro} & {\bf Value}      \\ \hline
+\type{char} 	     
+     & 1 & \variable{CHAR\_BIT}    & 8                   \\ \hline
+     &   & \variable{SCHAR\_MIN}   & (-128)              \\ \cline{3-4}
+     &   & \variable{SCHAR\_MAX}   & 127                 \\ \cline{3-4}
+     &   & \variable{UCHAR\_MAX}   & 255                 \\ \cline{3-4}
+     &   & \variable{CHAR\_MIN}    & 0                   \\ \cline{3-4}
+     &   & \variable{CHAR\_MAX}    & 255                 \\ \cline{3-4}
+     &   & \variable{CHAR\_MIN}    & (-128)              \\ \cline{3-4}
+     &   & \variable{CHAR\_MAX}    & 127                 \\ \cline{3-4}
+     &   & \variable{MB\_LEN\_MAX} & 1                   \\ \hline
+\type{short int}     
+     & 2 & \variable{SHRT\_MIN}   & -32768               \\ \cline{3-4} 
+     &   & \variable{SHRT\_MAX}   & 32767                \\ \cline{3-4}
+     &   & \variable{USHRT\_MAX}  & 65535                \\ \hline
+\type{int} 	     
+     & 4 & \variable{INT\_MIN}    & -2147483648          \\ \cline{3-4}
+     &   & \variable{INT\_MAX}    & 2147483647           \\ \cline{3-4}
+     &   & \variable{UINT\_MAX}   & 4294967295           \\ \hline
+\type{long int}      
+     & 4 & \variable{LONG\_MIN}   & -2147483648          \\ \cline{3-4}
+     &   & \variable{LONG\_MAX}   & 2147483647           \\ \cline{3-4}
+     &   & \variable{ULONG\_MAX}  & 4294967295           \\ \hline
+\type{long long int} 
+     & 8 & \variable{LLONG\_MIN}  & -9223372036854775808 \\ \cline{3-4}
+     &   & \variable{LLONG\_MAX}  & 9223372036854775807  \\ \cline{3-4}
+     &   & \variable{ULLONG\_MAX} & 18446744073709551615 \\ \hline
+\end{tabular}
+\end{center}
+\caption{Integer sizes.}\label{tab:intsizes}
+\index{integer!sizes}
+\end{table}
+
+\index{signed vs. unsigned, default}
+\index{unsigned vs. signed, default}
+Note: The \variable{CHAR\_MIN} and \variable{CHAR\_MAX} values depend on the 
+compiler switch that considers a \type{char} as signed or as unsigned. By 
+default, the \type{char} is considered to be signed, but that behaviour can be 
+changed to unsigned by specifying \texttt{-funsigned-char} for the ARM and 
+\texttt{/J} for the WINS platform.
+
+% Chapter =================================================================
+
+\chapter{Localization \texttt{locale.h}}
+\file*{locale.h}
+\file*{locale.cpp}
+
+The locale information is combined in the \type{struct lconv} structure and
+is defined with all the required members. The current locale information
+is stored in the thread-local storage (\ref{TLS}) and is therefore 
+thread-specific. This means that the 
+\function{setlocale} and \function{localeconv} functions access the 
+\type{lconv\_} member of the \type{struct \_\_tls} structure. Furthermore, 
+most of the locale information is retrieved from the 
+\function{TLocale} class.
+
+% Chapter =================================================================
+
+\chapter{Mathematics \texttt{math.h}}
+\file*{math.h}
+\file*{math.cpp}
+
+The \type{float\_t} type is defined to be equal to \type{float} and
+\type{double\_t} to be equal to \type{double}. This implies that the 
+\variable{FLT\_EVAL\_METHOD} in \file{float.h} is equal to 0. Furthermore,
+\type{long double} is the same size as \type{double}.
+
+Two internal functions are defined that return the \type{float} representation
+of an infinite number (\function{\_\_infinity}) and a NaN (Not-a-Number) 
+(\function{\_\_nan}). These values can safely be casted to a \type{double} and
+\type{long double} without loosing their meaning.
+The \function{nan} library function invokes \function{\_\_nan} to return the 
+NaN value representation.
+These two functions are used to define the \variable{HUGE\_VAL}, 
+\variable{HUGE\_VALF}, \variable{HUGE\_VALL}, \variable{INFINITY} and 
+\variable{NAN} macros. The first four macros call \function{\_\_infinity} and 
+when required casted to the correct type; the last macro calls the 
+\function{\_\_nan} function.
+
+The macros that define the speed of the \function{fma} function
+(\variable{FP\_FAST\_FMA}, \variable{FP\_FAST\_FMAF} and 
+\variable{FP\_FAST\_FMAL}) are not defined as the implementation is expected 
+to be slower than a multiple and an add of floating-point operands.
+
+The value of the \variable{FP\_ILOGB0} is equal to \variable{INT\_MIN} and the
+value of \variable{FP\_ILOGNAN} is equal to \variable{INT\_MAX}.
+
+The values of \variable{MATH\_ERRNO} and \variable{MATH\_ERREXCEPT} are set to 
+\texttt{1} and \texttt{2} respectively, in accordance with the specification.
+The value of \variable{math\_errhandling} is set to be equal to 
+\variable{MATH\_ERRNO} as exceptions are not implemented and errors are 
+returned by error number.
+
+\section{Classificaton macros}
+
+The floating-point number classification defines the number classification
+macros 
+\variable{FP\_INFINITE}, \variable{FP\_NAN}, \variable{FP\_NORMAL}, 
+\variable{FP\_SUBNORMA:} and \variable{FP\_ZERO} that are simply enumeration 
+values. The actual determination of the classification of a floating-point 
+number occurs in the internal \function{\_\_fpclassifyf} and 
+\function{\_\_fpclassifyd} function, respectively for
+\type{float} and \type{double} numbers. They examine the IEEE 754 defined
+floating-point number representation and return one of the classification
+macros. This implies that the implementation of the
+\function{fpclassify}, \function{isfinite}, \function{isinf}, \function{isnan} 
+and \function{isnormal} functions is straightforward. The same is applied to 
+the \function{signbit} macro which is implemented similarly like the 
+\function{fpclassify} macro, using two internal functions, 
+\function{\_\_signbitf} and \function{\_\_signbitd}.
+
+\section{Mathematical functions}
+
+Almost all of the mathematical functions are implemented using the
+underlying EPOC defined API. Only the detection of error conditions and
+the setting of the error number is added to these functions. 
+Table~\ref{tab:mathepoc} table shows the mathematical function and the 
+associated EPOC defined API call that is invoked.
+
+\begin{table}
+\begin{center}
+\begin{tabular}{|l|l|l|l|} \hline
+{\bf Function} & {\bf EPOC Function} &
+{\bf Function} & {\bf EPOC Function} \\ \hline
+\function{acos} & \function[Math]{ACos} 
+  & \function{asin} & \function[Math]{ASin} \\ \hline
+\function{atan} & \function[Math]{ATan} 
+  & \function{atan2} & \function[Math]{ATan} \\ \hline
+\function{cos} & \function[Math]{Cos} 
+  & \function{sin} & \function[Math]{Sin} \\ \hline
+\function{tan} & \function[Math]{Tan} 
+  & \function{exp} & \function[Math]{Exp} \\ \hline
+\function{log} & \function[Math]{Ln} 
+  & \function{log10} & \function[Math]{Log} \\ \hline
+\function{modf} & \function[Math]{Int}, \function[Math]{Frac} 
+  & \function{pow} & \function[Math]{Pow} \\ \hline
+\function{sqrt} & \function[Math]{Sqrt} 
+  & \function{fmod} & \function[Math]{Mod} \\ \hline
+\end{tabular}
+\end{center}
+\caption{Mathematical functions implemented in EPOC.}\label{tab:mathepoc}
+\end{table}
+
+The functions do not have an associated method in the EPOC
+defined API and are therefore calculated are presented in 
+table~\ref{tab:mathcalc}, together with their mathematical formula.
+
+\begin{table}
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|l|l|} \hline
+{\bf Function} & {\bf Formula} \\ \hline
+\function{acosh} 
+      & $\log{x + \sqrt{(x - 1) * (x + 1)}}$ \\ \hline
+\function{acsin} 
+      & $\log{x + \sqrt{1 + x^2}}$ \\ \hline
+\function{atanh} 
+      & ${1/2} * {\log{1 + x \over 1 - x}}$ \\ \hline
+\function{cosh} 
+      & ${1/2} * (e^x + e^{-x})$ \\ \hline
+\function{sinh} 
+      & ${1/2} * (e^x - e^{-x})$ \\ \hline
+\function{tanh} 
+      & $1 - {2 \over e^{2*x} + 1}$ \\ \hline
+\function{exp2} 
+      & $2^x$ \\ \hline
+\function{expm1} 
+      & $e^x - 1$ \\ \hline
+\function{ldexp} 
+      & $x * 2^y$ \\ \hline
+\function{log1p} 
+      & $\log{1 + x}$ \\ \hline
+\function{log2} 
+      & $\log{x} \over \log{2}$ \\ \hline
+\function{cbrt} 
+      & $x^{1/3}$ \\ \hline
+\function{hypot} 
+      & $\sqrt{x^2 + y^2}$ \\ \hline
+\function{fdim} 
+      & $\cases{0 & if x $\leq$ y \cr x - y & otherwise \cr}$ \\ \hline
+\function{fmax} 
+      & $\cases{x & if x $>$ y \cr y & otherwise \cr}$ \\ \hline
+\function{fmin} 
+      & $\cases{x & if x $<$ y \cr y & otherwise \cr}$ \\ \hline
+\function{fma} 
+      & $x * y + z$ \\ \hline
+\function{isgreater} 
+      & $x > y$ \\ \hline
+\function{isgreaterequal} 
+      & $x \geq y$ \\ \hline
+\function{isless} 
+      & $x < y$ \\ \hline
+\function{islessequal} 
+      & $x \leq y$ \\ \hline
+\function{islessgreater} 
+      & $x < y \parallel x > y$ \\ \hline
+\function{isunordered} 
+      & ${\tt isnan}(x) \parallel {\tt isnan}(y)$ \\ \hline
+\end{tabular}
+\end{center}
+\caption{Mathematical functions implemented directly.}\label{tab:mathcalc}
+\end{table}
+
+The \function{frexp} function breaks down the floating-point number into
+a normalized fraction and an integral power of two. In principle, the
+IEEE 754 is already constructed as such which implies that the 
+function simply extracts the two components from the number.
+Similar is the implementation of the \function{logb} and \function{ilogb} 
+functions that extract only the exponent of the floating-point number as an 
+integral power of two. The first as a \type{double} and the second function as
+an \type{int}.
+
+The \function{scalbn} and \function{sclabln} functions are implemented by 
+manipulating the exponent part of the floating-point number directly by means 
+of bit manipulation. No floating-point calculations are performed.
+The same is true for the \function{fabs} function which clears the sign bit 
+(the most significant bit) in the floating-point number representation.
+Similar to the \function{fabs} is the \function{copysign} which takes the 
+value of the sign bit of one floating-point number and applies it to another 
+one.
+
+The \function{nextafter} and \function{nexttoward} functions operate on the 
+floating-point number in a bit-wise fashion and using integer addition on 
+the mantisse part for performance and simplicity.
+
+All the rounding functions (\function{ceil}, \function{floor}, 
+\function{trunc}, \function{round}, \function{lround}, \function{llround}, 
+\function{nearbyint}, \function{rint}, \function{lrint} and \function{llrint}) 
+all use the same function, \function{\_\_round}, which rounds a floating-point 
+number based on a rounding mode. All manipulations are bit-wise or integer 
+manipulations on the floating-point number. All functions use the associated 
+rounding mode (\ref{Rounding Mode}) except for the \function{nearbyint} and 
+\function{rint} functions which use the current rounding mode via the 
+\function{fegetround} function instead.
+
+The \function{remainder} and \function{remquo} functions use bit-wise and 
+integer manipulation on the floatin-point number and rely on the 
+\function{fmod}
+function.
+
+% Chapter =================================================================
+
+\chapter{Non-local jumps \texttt{setjmp.h}}
+\file*{setjmp.h}
+\file*{setjmp.s}
+
+The \type{jmp\_buf} has to be large enough to save the register settings
+for the \function{setjmp} function such that a \function{longjmp} can
+restore it. This is closely related to the registers used by the compiler
+and the hardware it runs on. Therefore, it is implemented differently for
+both the ARM and for the WINS environments. In both cases, the \type{jmp\_buf}
+is an array of 16 entries of type \texttt{unsigned long}. This type is large 
+enough to hold a single register value.
+The implementation of the \function{setjmp} and \function{longjmp} is
+written in assembler and differs per targeting 
+platform~\footnote{The WINS platform require the Microsoft assembler as
+provided by the Visual C++ Processor Pack that can be downloaded from:\par
+\texttt{http://msdn.microsoft.com/vstudio/downloads/tools/ppack/default.asp}}.
+The \function{setjmp} function stores the register contents in the  
+\type{jmp\_buf} structure (including the stack and instruction pointer) while 
+the \function{longjmp} restores them all such that the result of this jump 
+will execute the next statement.
+
+% Chapter =================================================================
+
+\chapter{Signal handling \texttt{signal.h}}
+\file*{signal.h}
+
+This header is currently not supported.
+
+% Chapter =================================================================
+
+\chapter{Variable arguments \texttt{stdarg.h}}
+\file*{stdarg.h}
+\label{sec:stdarg}
+
+The \type{va\_list} type and the variable argument macros \variable{va\_start},
+\variable{va\_arg}, \variable{va\_end} and \variable{va\_copy} are related
+to the function argument lay-out on the stack and is implemented uniformly
+for the ARM and the WINS platform.
+
+The \type{va\_list} is a type-definition to a character pointer and is used 
+to point to the argument on the stack. This pointer is initialised to point
+to the first argument of the triple-dot. Every call to \variable{va\_arg}
+will cast the pointer's contents to the specified type and then increment
+the pointer to point to the next argument. Note that only types that are a
+multiple of 4 can be used as an argument for \variable{va\_arg} as all of
+these will be promoted to an \type{int} automatically. So, it is
+not possible to pass \texttt{char}, \texttt(short) and so on. Furthermore,
+a \type{float} will be promoted to a \type{double} such that a \type{float}
+can not be used as an argument to \variable{va\_arg}. For example:
+\begin{verbatim}
+        void function(char c, )
+        {
+            va_list ap;
+            char p1;
+            short p2;
+            char p3;
+
+            va_start(ap, c);
+            p1 = va_arg(ap, int);
+            p2 = va_arg(ap, int);
+            p3 = va_arg(ap, int);
+            va_end(ap);
+        }
+\end{verbatim}
+If the function is invoked like 
+\begin{verbatim}
+        function(a, (char)b, (short)1, (char)2); 
+\end{verbatim}
+then the variable list argument will point to the stack addresses during 
+execution of the 
+function as expressed in figure~\ref{fig:stdarg}. When the argument list 
+pointer \texttt{ap} is initialized, it points to the specified argument 
+\texttt{c}. The first variable argument is retrieved by adding the size of the 
+argument type to the \texttt{ap} pointer and cast the contents of the pointer 
+into the correct type. In this case, the \texttt{ap} 
+pointer is incremented by 4 and the result of is casted to an \texttt{int} 
+and returned. 
+
+\begin{figure}
+\setlength{\unitlength}{5mm}
+\begin{center}
+\begin{picture}(25,7)
+  % va_start(ap,c)
+  \put( 0,0){\makebox(5,1){\tt va\_start(ap,c)}}
+  \put( 0,2){\makebox(1,1)[r]{12\ }}
+  \put( 0,3){\makebox(1,1)[r]{8\ }}
+  \put( 0,4){\makebox(1,1)[r]{4\ }}
+  \put( 0,5){\makebox(1,1)[r]{0\ }}
+  \put( 1,2){\framebox(3,1){\tt 2}}
+  \put( 1,3){\framebox(3,1){\tt 1}}
+  \put( 1,4){\framebox(3,1){\tt 'b'}}
+  \put( 1,5){\framebox(3,1){\tt 'a'}}
+  \put( 4,5){\makebox(1,1)[l]{\ $\leftarrow$}}
+  % va_arg(ap,int)
+  \put( 7,0){\makebox(5,1){\tt va\_arg(ap,char)}}
+  \put( 7,2){\makebox(1,1)[r]{12\ }}
+  \put( 7,3){\makebox(1,1)[r]{8\ }}
+  \put( 7,4){\makebox(1,1)[r]{4\ }}
+  \put( 7,5){\makebox(1,1)[r]{0\ }}
+  \put( 8,2){\framebox(3,1){\tt 2}}
+  \put( 8,3){\framebox(3,1){\tt 1}}
+  \put( 8,4){\framebox(3,1){\tt 'b'}}
+  \put( 8,5){\framebox(3,1){\tt 'a'}}
+  \put(11,4){\makebox(1,1)[l]{\ $\leftarrow$}}
+  % va_arg(ap,int)
+  \put(14,0){\makebox(5,1){\tt va\_arg(ap,short)}}
+  \put(14,2){\makebox(1,1)[r]{12\ }}
+  \put(14,3){\makebox(1,1)[r]{8\ }}
+  \put(14,4){\makebox(1,1)[r]{4\ }}
+  \put(14,5){\makebox(1,1)[r]{0\ }}
+  \put(15,2){\framebox(3,1){\tt 2}}
+  \put(15,3){\framebox(3,1){\tt 1}}
+  \put(15,4){\framebox(3,1){\tt 'b'}}
+  \put(15,5){\framebox(3,1){\tt 'a'}}
+  \put(18,3){\makebox(1,1)[l]{\ $\leftarrow$}}
+  % va_arg(ap,int)
+  \put(21,0){\makebox(5,1){\tt va\_arg(ap,char)}}
+  \put(21,2){\makebox(1,1)[r]{12\ }}
+  \put(21,3){\makebox(1,1)[r]{8\ }}
+  \put(21,4){\makebox(1,1)[r]{4\ }}
+  \put(21,5){\makebox(1,1)[r]{0\ }}
+  \put(22,2){\framebox(3,1){\tt 2}}
+  \put(22,3){\framebox(3,1){\tt 1}}
+  \put(22,4){\framebox(3,1){\tt 'b'}}
+  \put(22,5){\framebox(3,1){\tt 'a'}}
+  \put(25,2){\makebox(1,1)[l]{\ $\leftarrow$}}
+\end{picture}
+\end{center}
+\caption{Example of variable arguments.}\label{fig:stdarg}
+\end{figure}
+
+% Chapter =================================================================
+
+\chapter{Boolean types and values \texttt{stdbool.h}}
+\file*{stdbool.h}
+\index{boolean type}
+
+The boolean type \type{\_Bool} is an enumeration that carries two internally
+defined values (\type{\_\_false} of value 0 and \type{\_\_true} of value 1). 
+Then, the macro \macro{bool} refers to {\_Bool}, \macro{false} refers to
+\type{\_\_false} and \macro{true} refers to \type{\_\_true}.
+
+The macro \macro{\_\_bool\_true\_false\_are\_defined} expands to the value
+1 to indicate that the above mentioned macros are defined.
+
+% Chapter =================================================================
+
+\chapter{Common definitions \texttt{stddef.h}}
+\file*{stddef.h}
+
+This header file defines a set of macros and type-definitons that are
+more or less common and that may also be defined elsewhere (see 
+section~\label{sec:typeredefinitions} on how type redefinitions are solved).
+
+The \type{ptrdiff\_t} is a type-definition to a \texttt{signed long} that
+is large enough to hold the result of pointer subtraction.
+
+The \type{size\_t} is a type-definition to a \texttt{unsigned int} that is
+large enough to hold the result of a \macro{sizeof} operation.
+
+The \type{wchar\_t} is currently not supported.
+
+The \macro{NULL} macro expands to the value zero, typed as a pointer
+to void (\texttt{void*}).~\index{NULL@{\tt NULL}!defined as {\tt void*}}
+
+The \macro{offsetof} returns the offset of a certain member in a structure
+as \texttt{size\_t}. This is calculated by returning the address of the
+member of the structure whose starting address is zero.
+
+% Chapter =================================================================
+
+\chapter{Standard integer types\texttt{stdint.h}}
+\file*{stdint.h}
+
+This header file defines the exact width integer types and is depending on the
+compiler defined sizes. The two environments define the following width
+for the integer types:
+
+\begin{center}
+\begin{tabular}{|l|r|r|}\hline\index{integer!sizes}\index{integer!64 bits}
+{\bf Type} & {\bf ARM} & {\bf WINS} \\ \hline
+\type{char} & 8 & 8 \\ \hline
+\type{short} & 16 & 16 \\ \hline
+\type{int} & 32 & 32 \\ \hline
+\type{long} & 32 & 32 \\ \hline
+\type{long long} & 64 & 64\footnotemark \\ \hline
+\end{tabular}
+\end{center}
+\footnotetext{\type{long long} is not supported on the WINS platform; 
+\type{\_\_int64} can be used instead.} 
+
+\noindent
+These specifications define the minimum-width\index{integer!minimum-width} 
+and fastest minimum-width integer types. Only the required types are supported 
+as defined in Table~\ref{tab:inttypes} and there is no difference between the
+normal and the fastest type.
+
+\begin{table}
+\begin{center}
+\begin{tabular}{llll}
+\type{int\_least8\_t}
+ & \type{uint\_least8\_t}
+ & \type{int\_fast8\_t}
+ & \type{uint\_fast8\_t} \\
+\type{int\_least16\_t}
+ & \type{uint\_least16\_t}
+ & \type{int\_fast16\_t}
+ & \type{uint\_fast16\_t} \\
+\type{int\_least32\_t}
+ & \type{uint\_least32\_t}
+ & \type{int\_fast32\_t}
+ & \type{uint\_fast32\_t} \\
+\type{int\_least64\_t}
+ & \type{uint\_least64\_t}
+ & \type{int\_fast64\_t} 
+ & \type{uint\_fast64\_t} \\ \\
+\macro{INT\emph{N}\_MIN} 
+ & \macro{INT\emph{N}\_MAX} 
+ & \macro{UINT\emph{N}\_MAX} 
+ & \\
+\macro{INT\_LEAST\emph{N}\_MIN} 
+ & \macro{INT\_LEAST\emph{N}\_MAX} 
+ & \macro{UINT\_LEAST\emph{N}\_MAX} 
+ & \\
+\macro{INT\_FAST\emph{N}\_MIN} 
+ & \macro{INT\_FAST\emph{N}\_MAX} 
+ & \macro{UINT\_FAST\emph{N}\_MAX} 
+ & \\ \\
+\macro{INTPTR\_MIN} 
+ & \macro{INTPTR\_MAX} 
+ & \macro{UINTPTR\_MAX} 
+ & \\
+\macro{INTMAX\_MIN} 
+ & \macro{INTMAX\_MAX} 
+ & \macro{UINTMAX\_MAX} 
+ & \\ 
+\macro{PTRDIFF\_MIN} 
+ & \macro{PTRDIFF\_MAX} 
+ & & \\ \\
+\macro{SIZE\_MAX} 
+ & & & \\ \\
+\end{tabular}
+\caption{Integer types and limits where \emph{N} equals 8, 16, 32 and 
+64.}\label{tab:inttypes}
+\end{center}
+\end{table}
+
+The integer types that can hold a pointer value~\index{integer~pointer holding}
+(the \type{intptr\_t} and \type{uintptr\_t} are 32-bits and therefore 
+type-definitions to respectively \texttt{long} and \texttt{unsigned long}.
+
+The greatest-width integer\index{integer!greatest-width} (\type{intmax\_t}
+and \type{uintmax\_t}) are equivalent to the 64-bits sized integer types and
+therefore type-definitions to respectively \texttt{long long} and
+\texttt{unsigned long long}.
+
+The limits of these new type-definitions are related to their relative size
+and are defined in table~\ref{tab:inttypes}. Refer to table~\ref{tab:intsize}
+for the actual values of these macros.
+
+The integer constant macros \macro{INT\emph{N}\_C}, \macro{UINT\emph{N}\_C},
+\macro{INTMAX\_C} and \macro{UINTMAX\_C} are defined for every \emph{N} equal 
+to 8, 16, 32 and 64. These expand to a constant expression of the type
+\texttt{int\_least\emph{N}\_t}, \texttt{uint\_least\emph{N}\_t},
+\texttt{intmax\_t} and \type{uintmax\_t} respectively.
+
+The \type{sig\_atomic\_t} and its associated macros \macro{SIG\_ATOMIC\_MAX} 
+and \macro{SIG\_ATOMIC\_MIN} are not supported, because signal handling is
+currently not supported.
+
+The \type{wchar\_t} and its associated macros \macro{WCHAR\_MAX} and
+\macro{WCHAR\_MIN} are not supported, because wide-characters are currently
+not supported.
+
+The \type{wint\_t} and its associated macros \macro{WINT\_MAX} and
+\macro{WINT\_MIN} are not supported, because wide-characters are currently
+not supported.
+
+% Chapter =================================================================
+
+\chapter{Input/output \texttt{stdio.h}}
+\file*{stdio.h}
+\file*{stdio.cpp}
+
+\section{Streams}
+\index{I/O!Streams}
+Input and output (for example with physical devices or files) are mapped into a
+logical representation known as data streams in order to abstract the low-level 
+I/O into higher-level generic functionality. In this way, the user can use the 
+same high level functions to perform I/O operations with any kind of streaming 
+device. 
+
+Streams can be categorized in two types: text~\index{stream!text} streams and 
+binary~\index{stream!binary} streams. Text streams are 
+line-oriented~\index{line-oriented buffering} and may perform any character 
+conversion which means that the data in the stream may be different to the 
+data in the external representation. Binary streams treat the data as internal 
+binary data without any conversion at all.
+
+Furthermore, data can be buffered~\index{buffering} in 
+order to make I/O more efficient. There are three types of buffering supported:
+full~\index{buffering!full} buffering, line~\index{buffering!line} buffering 
+and no~\index{buffering!none} buffering. Fully buffered streams transmit the 
+data as blocks; line buffered streams transmit the data as lines, marked by 
+the end-of-line~\index{end of line} indicator; unbuffered streams transmit the 
+characters as soon as possible without any internal buffering.
+
+\subsection{Layering}
+\index{streams!layering}
+
+The implementation of the streaming functions and their associated devices
+and buffering options is accomplished by a layered design. Each layer is
+providing services on top of the underlying layer. This is presented in
+figure~\ref{fig:streamlayer}. The bottom layer is the physical layer and
+provdes the basic functions of opening, reading, writing and closing
+physical devices, like the console, a file or a memory buffer. The second
+layer provides the buffering service, using only the functions provided
+by the layer underneath. This allows no, line or full buffering options
+to the devices. The top layer is the actual implementation of the C
+API and uses the functions of the layer directly below it. Note that the
+functions of one layer can only invoke the functions of the layer
+underneath. 
+
+\begin{figure}
+\setlength{\unitlength}{1mm}
+\begin{center}
+\begin{picture}(60,40)
+  \put( 0, 0){\framebox(20,10){Console}}
+  \put(20, 0){\framebox(20,10){File}}
+  \put(40, 0){\framebox(20,10){Buffer}}
+  \put( 0,10){\framebox(60,10){Layer 1 - Physical}}
+  \put( 0,20){\framebox(60,10){Layer 2 - Buffering}}
+  \put( 0,30){\framebox(60,10){Layer 3 - API}}
+\end{picture}
+\end{center}
+\caption{Layered model of stream implementation.}~\label{fig:streamlayer}
+\end{figure}
+
+This model is implemented for each streaming operation and is provided
+by the internal representation of the \type{FILE} structure. All the
+functions for each layer have an associated function pointer that is
+initialized when the stream is created or opened. This makes it possible
+to define every possible combination by merely assigning the associated
+functions pointers to the actual implementation. The following sections
+present the function definitions for each layer. For a complete
+description of the \type{FILE} structure, refer to section~\ref{sec:FILE}.
+
+\subsubsection{Layer 1: Physical Devices}
+\index{device}
+\index{I/O!device|see device}
+
+The lowest layer defines the actual device associated to the stream. Currently,
+the devices supported are the 
+console~\index{console device}~\index{device!console}, a
+file~\index{file device}~\index{device!file} and a memory
+buffer~\index{buffer device}~\index{device!buffer}. 
+Whenever a new \type{FILE} stream is created, one of these devices have to
+be selected by using one of the three selection functions. Each of these
+functions set-up the layer 1 function pointers to the correct functions
+as defined in table~\ref{tab:layer1}.
+
+\begin{table}
+\begin{center}
+\begin{tabular}{|l|l|l|} \hline
+{\bf Initialization} 
+    & {\bf \texttt{FILE} function} & {\bf I/O Function} \\ \hline
+\function{\_\_setNoDevice} 
+    & \texttt{\_read}  & \function{\_\_nodevice\_read}  \\
+    & \texttt{\_write} & \function{\_\_nodevice\_write} \\
+    & \texttt{\_close} & \function{\_\_nodevice\_close} \\
+    & \texttt{\_seek}  & \function{\_\_nodevice\_seek} \\ \hline
+\function{\_\_setConsoleDevice} 
+    & \texttt{\_read}  & \function{\_\_console\_read}  \\
+    & \texttt{\_write} & \function{\_\_console\_write} \\
+    & \texttt{\_close} & \function{\_\_console\_close} \\ 
+    & \texttt{\_seek}  & \function{\_\_console\_seek} \\ \hline
+\function{\_\_setFileDevice} 
+    & \texttt{\_read}  & \function{\_\_file\_read}  \\
+    & \texttt{\_write} & \function{\_\_file\_write} \\
+    & \texttt{\_close} & \function{\_\_file\_close} \\ 
+    & \texttt{\_seek}  & \function{\_\_file\_seek} \\ \hline
+\end{tabular}
+\end{center}
+\caption{Layer 1 stream functions.}~\label{tab:layer1}
+\end{table}
+
+The actual implementation of what a read/write/close/seek does on the associated
+device is implemented inside the associated device-specific function. This
+means that invoking the \type{FILE} \function{\_read} function is the
+same for all the devices but is mapped onto the actual implementation via
+the function pointer. Therefore, the upper layers do not have to be concerned
+about the low-level physical implementation that are device specific, but
+use the \type{FILE} provided function pointer instead.
+
+Depending on the type of the \type{FILE} structure, additional information
+may be present in the \variable{device\_} field of this structure. Currently,
+only the file~\index{device!file} device has an additional structure. 
+See~\ref{sec:FILE} for a detailed description of this structure.
+
+The funtions return \macro{EOF} on an end-of-file indication or \texttt{-2}
+on a physical error condition. In all other cases it will return a zero or
+positive number.
+
+\subsubsection{Layer 2: Buffering}
+\index{buffering}
+\index{I/O!buffering|see buffering}
+
+When a \type{FILE} stream is created, it has to specify the buffering model
+to use. This buffering is only implemented \emph{inside} the library and does
+not use any buffering provided by the underlying device. It merely provides
+a buffering service to the C API (layer 3) to accomplish more efficiency
+and to limit the actual low-level device calls (layer 1) that are relatively
+more expensive.
+
+In accordance with the standard~\cite{c99}, three buffer models are
+implemented.
+No buffering~\index{buffering!none|see{buffering,character}} (or 
+character-based~\index{buffering!character} buffering) does not implement
+any buffering at all. All interactions to this layer is passed straight
+through to the underlying physical device layer (layer 1).
+Line~\index{buffering!line} buffering buffers string that end with a 
+\texttt{'$\backslash$n'} such that reading information from the device will 
+buffer the data up to (and including) the first \texttt{'$\backslash$n'} and 
+writing information will buffer the data up to the first 
+\texttt{'$\backslash$n'}. When the character to be written is the 
+\texttt{'$\backslash$n'}, the entire line is written to the underlying device. 
+Full\~index{buffering!full} buffering implements a buffer of a specific
+size that is used by both reading and writing actions. Only when the
+buffer is full, the data it contains is written to the device and only
+when the buffer is empty, the buffer will be filled by reading from the
+device. Each of these buffer models is associated with a set-up function which
+initializes the function pointers of the \type{FILE} structure to the
+correct function pointers. This mapping is presented in table~\ref{tab:layer2},
+but that will be discussed in more detail at the end of this section.
+Note that line buffering uses the same buffer principles as the fully
+buffered model, with the exception of the writing functions that have to
+check for the \texttt{'$\backslash$n'}.
+
+In general, buffering is implemented differently for reading and writing. 
+Figure~\ref{fig:bufferread} shows the usage of the buffer model fields of the 
+\type{FILE} structure during read operation. At initialization, when no data 
+has been requested from the stream, the buffer is empty, which is signaled by 
+the fact that \texttt{bufcp\_} (the buffer read position, pointing to the 
+first character not yet passed to the user) is equal to \texttt{bufep\_} 
+(the buffer end position, pointing to the first character after the buffered 
+data); and equal to \texttt{buf\_} (pointing to the first character in the 
+buffer), but it is already enough for the current pointer to be equal to the 
+end pointer in order to let the stream fill the buffer with data upon the 
+first request as this is similar to the end of buffer scenario as shown in 
+d). When the request for data is issued, the buffer is filled with data from 
+the device as depicted in b) and the \texttt{bufep\_} points to the end of the 
+buffered data. In this case, the buffered data does not fill the entire buffer 
+memory. When passing data to the user, the \texttt{bufcp\_} is updated every 
+time c) until it reaches to the point that all data from the buffer has been 
+passed to the user. In that case, the \texttt{bufcp\_} is equal to 
+\texttt{bufep\_} and new data can be read into the buffer. In which case the 
+situation returns to same situation as in b).
+
+An additional storage is maintained by the \type{FILE} structure that is used 
+when the user pushes back~\index{push-back characters}~\index{stream!push-back} 
+characters while doing read operations (using the \function{ungetc} function 
+call). This storage holds a maximum of 4 pushed-back characters. When the user 
+reads data, this storage is first checked and any characters in that storage 
+will be handed over first before accessing the main buffer.
+
+\begin{figure}
+\setlength{\unitlength}{1mm}
+\begin{center}
+\begin{picture}(90,75)
+% a)
+  \put( 0,70){\makebox(5,5){a)}}
+  \put(10,70){\framebox(80,5){}}
+  \put(11,65){\vector(0,1){5}}
+  \put(11,60){\makebox(30,5)[l]{\texttt{buf\_ = bufcp\_ = bufep\_}}}
+% b)
+  \put( 0,50){\makebox(5,5){b)}}
+  \put(10,50){\color{lightgray}\rule{60\unitlength}{5\unitlength}}
+  \put(10,50){\framebox(80,5){}}
+  \put(70,50){\line(0,1){5}}
+  \put(11,45){\vector(0,1){5}}
+  \put(71,45){\vector(0,1){5}}
+  \put(11,40){\makebox(30,5)[l]{\texttt{buf\_ = bufcp\_}}}
+  \put(71,40){\makebox(30,5)[l]{\texttt{bufep\_}}}
+% c)
+  \put( 0,30){\makebox(5,5){c)}}
+  \put(10,30){\color{darkgray}\rule{20\unitlength}{5\unitlength}}
+  \put(30,30){\color{lightgray}\rule{40\unitlength}{5\unitlength}}
+  \put(10,30){\framebox(80,5){}}
+  \put(30,30){\line(0,1){5}}
+  \put(70,30){\line(0,1){5}}
+  \put(11,25){\vector(0,1){5}}
+  \put(31,25){\vector(0,1){5}}
+  \put(71,25){\vector(0,1){5}}
+  \put(11,20){\makebox(30,5)[l]{\texttt{buf\_}}}
+  \put(31,20){\makebox(30,5)[l]{\texttt{bufcp\_}}}
+  \put(71,20){\makebox(30,5)[l]{\texttt{bufep\_}}}
+% d)
+  \put( 0,10){\makebox(5,5){d)}}
+  \put(10,10){\color{darkgray}\rule{60\unitlength}{5\unitlength}}
+  \put(10,10){\framebox(80,5){}}
+  \put(70,10){\line(0,1){5}}
+  \put(11, 5){\vector(0,1){5}}
+  \put(71, 5){\vector(0,1){5}}
+  \put(11, 0){\makebox(30,5)[l]{\texttt{buf\_}}}
+  \put(71, 0){\makebox(30,5)[c]{\texttt{bufcp\_ = bufep\_}}}
+\end{picture}
+\end{center}
+\caption[The state of the buffer during read operations.]{The state of the
+buffer during read opeartions. a) initialized b) filled c) during reading d) end of buffer.}~\label{fig:bufferread}
+\end{figure}
+
+The situation of the buffer during write operations is presented in 
+figure~\ref{fig:bufferwrite}. At initialization, the \texttt{bufcp\_} points 
+to the start of the buffer and \texttt{bufep\_} to the end of the buffer. 
+During write operations, the \texttt{bufcp\_} points to the first available 
+character in the buffer that can be written to as presented in b). When the 
+buffer is full as denoted in c), then the \texttt{bufcp\_} is equal to 
+\texttt{bufep\_} and the entire buffer is written to the device. After that, 
+the situation is restored as in a). 
+
+When the user wishes to write the contents of the buffer before it reached the 
+end to the device (for example at b) ), he can issue the \function{flush} 
+function which will write the buffer filled up to that point to the device 
+(the data between \texttt{buf\_} and \texttt{bufcp\_}) and then the situation 
+is restored as in a).
+
+\begin{figure}
+\setlength{\unitlength}{1mm}
+\begin{center}
+\begin{picture}(90,65)
+% a)
+  \put( 0,50){\makebox(5,5){a)}}
+  \put(10,50){\color{lightgray}\rule{80\unitlength}{5\unitlength}}
+  \put(10,50){\framebox(80,5){}}
+  \put(11,45){\vector(0,1){5}}
+  \put(91,45){\vector(0,1){5}}
+  \put(11,40){\makebox(30,5)[l]{\texttt{buf\_ = bufcp\_}}}
+  \put(71,40){\makebox(20,5)[r]{\texttt{bufep\_}}}
+% b)
+  \put( 0,30){\makebox(5,5){b)}}
+  \put(10,30){\color{darkgray}\rule{20\unitlength}{5\unitlength}}
+  \put(30,30){\color{lightgray}\rule{60\unitlength}{5\unitlength}}
+  \put(10,30){\framebox(80,5){}}
+  \put(30,30){\line(0,1){5}}
+  \put(11,25){\vector(0,1){5}}
+  \put(31,25){\vector(0,1){5}}
+  \put(91,25){\vector(0,1){5}}
+  \put(11,20){\makebox(30,5)[l]{\texttt{buf\_}}}
+  \put(31,20){\makebox(30,5)[l]{\texttt{bufcp\_}}}
+  \put(71,20){\makebox(20,5)[r]{\texttt{bufep\_}}}
+% c)
+  \put( 0,10){\makebox(5,5){c)}}
+  \put(10,10){\color{darkgray}\rule{80\unitlength}{5\unitlength}}
+  \put(10,10){\framebox(80,5){}}
+  \put(11, 5){\vector(0,1){5}}
+  \put(91, 5){\vector(0,1){5}}
+  \put(11, 0){\makebox(30,5)[l]{\texttt{buf\_}}}
+  \put(71, 0){\makebox(20,5)[r]{\texttt{bufcp\_ = bufep\_}}}
+\end{picture}
+\end{center}
+\caption[The state of the buffer during write operations.]{The state of the
+buffer during write operations. a) initialized b) during writing c) end of buffer.}~\label{fig:bufferwrite}
+\end{figure}
+
+The actual implementation of the buffer model is accomplished by a set of
+functions, arranged by the buffering type. These functions are listed in
+table~\ref{tab:layer2}. There is one function that sets up all the function
+pointers within a \type{FILE} structure based on the buffer model. The
+\function{\_\_setcharbuffered} etsp the buffer model for no buffering; 
+the function \function{\_\_setlinebuffered} sets up the buffer model for
+line buffering; and \function{\_\_setfullbuffered} sets up the buffer model
+for full buffering.
+
+Character buffering~\index{buffering!character} uses the underlying device
+layer directly: reading and writing one character from and to the device
+at a time. The \function{\_\_char\_getc} and \function{\_\_char\_read}
+will first try to get any characters remaining from the pushed back buffer
+\variable{ungetc\_}. If there is no character in that buffer or if there
+is more characters needed, they will be retrieved directly from the
+underlying device. The functions \function{\_\_char\_putc} and 
+\function{\_\_char\_write} write directly onto the underlying physical device 
+layer. All these read and write operations return \macro{EOF} on error.
+Since all actions are directly onto the device, the 
+\function{\_\_char\_flush} function is empty and return 0 to signal that
+the function succeeded.
+
+\begin{table}
+\begin{center}
+\begin{tabular}{|l|l|l|} \hline
+{\bf Initialization} 
+    & {\bf \texttt{FILE} function} & {\bf I/O Function} \\ \hline
+\function{\_\_setcharbuffered} 
+    & \texttt{getc\_}   & \function{\_\_char\_getc}  \\
+    & \texttt{putc\_}   & \function{\_\_char\_putc} \\
+    & \texttt{ungetc\_} & \function{\_\_char\_ungetc} \\ 
+    & \texttt{read\_}   & \function{\_\_char\_read} \\
+    & \texttt{write\_}  & \function{\_\_char\_write} \\
+    & \texttt{flush\_}  & \function{\_\_char\_flush} \\ 
+    & \texttt{tell\_}   & \function{\_\_char\_tell} \\ 
+    & \texttt{seek\_}   & \function{\_\_char\_seek} \\ \hline
+\function{\_\_setlinebuffered} 
+    & \texttt{getc\_}   & \function{\_\_buf\_getc}  \\
+    & \texttt{putc\_}   & \function{\_\_line\_putc} \\
+    & \texttt{ungetc\_} & \function{\_\_buf\_ungetc} \\
+    & \texttt{read\_}   & \function{\_\_buf\_read} \\
+    & \texttt{write\_}  & \function{\_\_line\_write} \\
+    & \texttt{flush\_}  & \function{\_\_buf\_flush} \\ 
+    & \texttt{tell\_}   & \function{\_\_buf\_tell} \\ 
+    & \texttt{seek\_}   & \function{\_\_buf\_seek} \\ \hline
+\function{\_\_setfullbuffered} 
+    & \texttt{getc\_}   & \function{\_\_buf\_getc}  \\
+    & \texttt{putc\_}   & \function{\_\_buf\_putc} \\
+    & \texttt{ungetc\_} & \function{\_\_buf\_ungetc} \\ 
+    & \texttt{read\_}   & \function{\_\_buf\_read} \\
+    & \texttt{write\_}  & \function{\_\_buf\_write} \\
+    & \texttt{flush\_}  & \function{\_\_buf\_flush} \\ 
+    & \texttt{tell\_}   & \function{\_\_buf\_tell} \\ 
+    & \texttt{seek\_}   & \function{\_\_buf\_seek} \\ \hline
+\end{tabular}
+\end{center}
+\caption{Layer 2 stream functions.}~\label{tab:layer2}
+\end{table}
+
+\begin{flushleft}
+{\large\bf File Position Indicator}~\index{file position indicator}
+\end{flushleft}
+
+The buffering model is also responsible for keeping track of the current
+file position and is only of interest of file devices. As all I/O class
+operate through the buffer layer, it can keep track of the current file
+position. Whenever a character is read or written through one of the
+C99 functions, it can advance the current file position using the
+\function{\_\_advance\_fpos} function. This value is
+stored in the \variable{pos\_} of the device specific structure in the
+\texttt{FILE} structure (see section~\ref{sec:FILE}). The current file
+position can be retrieved through the \function{tell\_} function.
+
+Similar is the operation of setting the file position indicator to a certain
+position within the file. This is handled by the \function{seek\_} on the
+\texttt{FILE} structure's buffer layer. Based on the buffering mode, it
+performs some actions related to that layer and finally invokes the 
+physical layer \function{\_seek} which does the actual seeking operation.
+
+\subsubsection{Layer 3: API}
+
+The top layer is the actual implementation of the API functions that are
+specified in~\cite{c99}. They use the functionality of the underlying layers
+through the function pointers in the \type{FILE} structure. This ensures
+that the implementation of the API is independing on the buffer model and
+independing on the underlying device.
+
+\subsection{\texttt{FILE} Layout}~\label{sec:FILE}
+\type*{FILE}
+The \type{FILE} structure is only defined internally and not exported to the
+user. The user can only use this structure in combination with a pointer. It
+is not possible for the user to create a \type{FILE} structure object other
+than through the \function{tmpfile} and \function{fopen} functions. 
+Furthermore, the user is not advised to delete the objects returned by these
+functions.
+
+\begin{structure}
+\field{unsigned char *\variable{fd\_}}
+The index into the \type{struct \_\_tls} defined \variable{fds\_} that
+has a reference to this structure. This index is also used as the
+file descriptor~\index{file descriptor}.
+\field{unsigned int \variable{flags\_}}
+A set of flags that are used to specify properties on this structure. For
+each flag a bit is reserved that can be accessed through one of the
+following internal macros. Note that these macros are \emph{not} exported.
+\begin{flushright}
+\begin{tabular}{p{0.1\textwidth}p{0.6\textwidth}}
+\macro{\_\_IOOPEN} 
+    & If set, the \type{FILE} structure is in use. \\
+\macro{\_\_IOLBF} 
+    & If set, line buffering is used, in which case \macro{\_\_IOFBF} is
+      not set. If both of these are not set, no buffering is applied.\\
+\macro{\_\_IOFBF} 
+    & If set, full buffering is used, in which case \macro{\_\_IOLBF} is
+      not set. If both of these are not set, no buffering is applied. \\
+\macro{\_\_IOBFO} 
+    & If set, the \type{FILE} structure is the owner of the buffer such that
+      it has to be destroyed when the \type{FILE} structure is deleted. \\
+\macro{\_\_IORD} 
+    & If set, read operations are allowed. \\
+\macro{\_\_IOWR} 
+    & If set, write operations are allowed. \\
+\macro{\_\_IOERR} 
+    & The error indicator. \\
+\index{error indicator|see{indicator}}
+\index{indicator!error}
+\macro{\_\_IOEOF} 
+\index{end-of-file indicator|see{indicator}}
+\index{indicator!end-of-file}
+    & The end-of-file indicator. \\
+\end{tabular}
+\end{flushright}
+\begin{center}
+{\large\bf Layer 2 - Buffering}
+\end{center}
+\field{char *\variable{buf\_}}
+The buffer used in line and full buffering modes. This buffer can be created
+and maintained by the library itself (in which case \macro{\_\_IOBFO} field in
+the \variable{flags\_} is set) or by the user using the \function{setbuf}
+and \function{setvbuf} functions. In the latter case, the destruction of the
+buffer is left to the user.
+\field{size\_t \variable{nbuf\_}}
+The size of the buffer \variable{buf\_} in number of bytes.
+\field{char *\variable{bufep\_}}
+Pointer to the first character \emph{outside} the buffered data. With read
+operations, this pointer can be anywhere within the bounds of the buffer
+(as shown in figure~\ref{fig:bufferread}) and with write operations this
+is always pointing to the first passed end of the buffer (as shown in
+figure~\ref{fig:bufferwrite}).
+\field{char *\variable{bufcp\_}}
+Pointer to the first charecter not yet returned to the use in case of read 
+operations or to the first character that can be filled in case of write
+operations.
+\field{char \variable{unget\_}[4]}
+The buffer that can hold characters that have been pushed back.
+\field{unsigned char \variable{nunget\_}}
+The number of characters that has been pushed back and available in the
+\variable{unget\_} buffer.
+\field{int (*\variable{getc\_})(FILE*)}
+The function pointer that references the function to return a single character
+from the buffer.
+\field{int (*\variable{putc\_})(FILE*)}
+The function pointer that references the function to put a single character 
+into the buffer.
+\field{int (*\variable{ungetc\_})(FILE*)}
+The function pointer that references the function to push back a character.
+\field{int (*\variable{read\_})(FILE*)}
+The function pointer that references the function to return a range of
+characters.
+\field{int (*\variable{write\_})(FILE*)}
+The function pointer that references the function to put a range of
+characters.
+\field{int (*\variable{flush\_})(FILE*)}
+The function pointer that references the function to write all outstanding
+characters in the buffer to the underlying device.
+\field{int (*\variable{tell\_})(FILE*, fpos\_t*)}
+The function pointer that references the function to return the current
+file position indicator.
+\begin{center}
+{\large\bf Layer 1 - Physical Device}
+\end{center}
+\field{int (*\variable{\_read})(FILE*)}
+Read a number of characters from the device.
+\field{int (*\variable{\_write})(FILE*)}
+Write a number of characters to the device.
+\field{int (*\variable{\_close})(FILE*)}
+Close the device.
+\end{structure}
+
+\noindent
+The \type{FILE} structure also holds a union of device specific information.
+This information is represented by the \variable{device\_} which is a union
+of device specific structures. Currently, only the device specifics for a
+file device is defined as follows:
+\begin{structure}
+\field{RFile *\variable{fsfile\_}}
+The \type{RFile} object pointer that represents the actual file.
+\field{char *\variable{name\_}}
+The name of the file.
+\field{unsigned char \variable{flags\_}}
+A set of flags that are used to specify properties on this structure. For
+each flag a bit is reserved that can be accessed through one of the
+following internal macros. Note that these macros are \emph{not} exported.
+\begin{flushright}
+\begin{tabular}{p{0.1\textwidth}p{0.6\textwidth}}
+\macro{\_\_FDTMP} 
+    & If set, the file is a temporary file created by \function{tmpfile} and
+      that should be removed from the system when the file is closed. \\
+\end{tabular}
+\end{flushright}
+\field{fpos\_t *\variable{pos\_}}
+The current file position indicator.
+\end{structure}
+
+\section{Operations on files}
+The \function{remove} function connects to the file server session and
+invokes the \texttt{Delete} function on the session object. The 
+\function{rename} function is implemented in a similar way.
+
+The \function{tmpfile} uses \function{tmpnam} to construct a unique file
+name in the temporary directory (\texttt{/System/Temp}) such that a file
+with the same name does not exist in that directory. The existence of a file
+is accomplished by connecting to the file server and trying to open the
+file with that name. If that fails, the file is not present and the name can
+be used. The \function{tmpfile} function will then open the file using
+\function{fopen} and when that succeeds, it sets the \macro{\_\_FDTMP} flag
+to indicate that the file is a temporary file. This has the effect that when
+the file is closed (either through an explicit \function{fclose} or 
+\function{close}, or by detaching the DLL) the temporary file is automatically
+removed from the system.
+
+The \function{fopen} function to open files is in fact using the 
+\function{open} function. The \function{fopen} is basically parsing the
+mode description into the flags used by \function{open} and then invokes the
+\function{open} function to do the actual work. The result of the 
+\function{open} is the file descriptor~\index{file descriptor} which is
+used as an index in the \variable{fds\_} entry of the thread local storage
+(\ref{TLS}). The value at the index is the \type{FILE} pointer returned by
+\function{fopen} and \function{tmpfile}. The following mapping is used 
+between the mode of the \function{fopen} and the \function{open} functions:
+
+\begin{center}
+\begin{tabular}{p{0.1\textwidth}p{0.6\textwidth}} 
+  \texttt{r}   & \texttt{O\_RDONLY} \\ 
+  \texttt{w}   & \texttt{O\_WRONLY | O\_CREATE | O\_TRUNC} \\ 
+  \texttt{a}   & \texttt{O\_WRONLY | O\_CREATE | O\_APPEND} \\ 
+  \texttt{rb}  & \texttt{O\_RDONLY} \\ 
+  \texttt{wb}  & \texttt{O\_WRONLY | O\_CREATE | O\_TRUNC} \\ 
+  \texttt{ab}  & \texttt{O\_WRONLY | O\_CREATE | O\_APPEND} \\ 
+  \texttt{r+}  & \texttt{O\_RDONLY | O\_RDWR} \\ 
+  \texttt{w+}  & \texttt{O\_WRONLY | O\_RDWR} \\ 
+  \texttt{a+}  & \texttt{O\_WRONLY | O\_RDWR} \\ 
+  \texttt{rb+} & \texttt{O\_RDONLY | O\_RDWR} \\ 
+  \texttt{wb+} & \texttt{O\_WRONLY | O\_RDWR} \\ 
+  \texttt{ab+} & \texttt{O\_WRONLY | O\_RDWR} \\ 
+\end{tabular}
+\end{center}
+
+\noindent
+The \function{freopen} function first closes the stream (ignoring any
+failure) and then tries to reopen it again. The function might return
+a different file pointer in contrary what is defined in the specification~
+\cite{c99}. Furthermore, it only operates on file devices.
+
+The \function{setvbuf} function (and \function{setbuf}) provide means to
+pass a user-defined buffer to the stream and to define the type of 
+buffering allowed. Three modes are allowed that are set through the
+\texttt{mode} argument: no buffering (\macro{\_IONBF}), line buffering
+(\macro{\_IOLBF}) and full buffering (\macro{\_IOFBF}). These functions 
+specify the buffer as being owned by the user with the \type{FILE}'s
+\variable{flags\_} field. This implies that when the stream is closed, the
+associated buffer will \textit{not} be deleted as that will be the 
+responsibility of the user.
+
+\section{Formatted input/output}
+
+All formatted input/output functions will map eventually to 
+\function{\_\_vfprintf} and \function{\_\_vfscanf}. These functions perform
+the actual formatting according to the rules laid out by the specification.
+
+The output functions \function{printf}, \function{fprintf}, \function{snprintf},
+\function{sprintf}, \function{vfprintf}, \function{vprintf}, 
+\function{vsnprintf} and \function{vsprintf} are all supported. 
+
+The input functions \function{scanf}, \function{fscanf}, \function{sscanf}, 
+\function{vfscanf}, \function{vscanf} and \function{vsscanf} are all supported. 
+
+\subsection{Formatted output}
+
+The \function{\_\_vfprintf} function handles the formatted output. It scans
+through the format string one character at a time and processes the 
+conversion specifiers. All characters that are not part of the conversion
+specifier will be simply copied to the output buffer. 
+
+Each conversion specifier has a well-known format and may contain optional
+additions like length and field modifiers. While the entire conversion
+specifier is scanned, all this information it encounters is saved in
+temporary variables and flags such that they can be accessed while doing
+teh actual conversion. 
+
+There are six categories of conversions and each will be discussed in more
+detail in the following sections. The value to be converted is presented
+in a \texttt{union} that can hold a 64-bit integer, a double-precision
+floating point number, a pointer to a character string or a basic pointer
+value. At the end of the conversion, any padding is applied based on the
+remaining field width and left/right adjustment flag.
+
+The formatted output assumes that all integer values are at least four bytes
+such that a \type{char} or a \type{short int} is converted by the compiler
+to a four byte \type{int}. Furthermore, a floating-point number is always
+a \type{double} such that the compiler will convert a \type{float} and a
+\type{long double} automatically. See also section~\ref{sec:stdarg} for
+more details.
+
+\subsubsection{Integer conversion}
+
+Integer conversion handles the \texttt{d, i, o, u, x, X} specifiers in
+the following manner.
+
+\begin{center}
+\begin{tabular}{l|r|l}
+  Specifier        & Base & Digits          \\ \hline
+  \texttt{d, i, u} & 10   & \texttt{0-9}    \\
+  \texttt{o}       &  8   & \texttt{0-7}    \\
+  \texttt{x}       & 16   & \texttt{0-9a-f} \\
+  \texttt{X}       & 16   & \texttt{0-9A-F} \\
+\end{tabular}
+\end{center}
+
+Integer conversion is applied from the least significant number to the most
+significant number. The digit to output every time is the value modulo its 
+base. This number is always in the range of $\lbrack 0 \ldots $\textit{base}$
+- 1\rbrack$ and is used as an index in a array of the digit characters. 
+After each digit conversion, the value will be divided by the base until the
+remaining value is less than the base value. That signals the last digit
+to be converted. If needed, the number will be padded with zero's and
+adorned with a sign symbol. In the alternative form for the \texttt{o, x, X}
+specifiers, the number will be adorned with respectively '\texttt{0}',
+'\texttt{0x}' or '\texttt{0X}'.
+
+\subsubsection{Floating-point in decimal format conversion}
+
+At first it is verified if the floating point number is a NaN or an
+infinite number. If that is the case, the string "\texttt{nan}"" or
+"\texttt{inf}" is outputted. 
+
+The integral and fractional parts are converted in the same manner as is
+accomplished with integer conversion through a series of modulo and division
+steps using the \function{modf} function. If the integral part is not present
+(i.e. the number is smaller than 1), then a '\texttt{0}' is inserted. Right
+after the integral part is the '\texttt{.}' followed by the fractional
+part. The integral part is always displayed and may extend to at most 308
+characters! The fractional part is subject to the precision modifier.
+
+\subsubsection{Floating-point in scientific format conversion}
+
+At first it is verified if the floating point number is a NaN or an
+infinite number. If that is the case, the string "\texttt{nan}"" or
+"\texttt{inf}" is outputted. 
+
+The integral and fractional parts are converted in the same manner as is
+accomplished with integer conversion through a series of modulo and division
+steps using the \function{modf} function. At first, the entire integral part
+is processed in a special scratch storage. Then the floating-point number is
+constructed by taking the first digit of the intergral part. If there is not
+integeral part, the first non-zero digit of the fractional part is used (while
+keeping track of the exponent value). After this first digit is outputted, the
+'\texttt{.}' is displayed followed by the remainder of the integral scratch
+buffer (while keeping track of the exponent and precision). Any digits that
+still have to be outputted come from the fractional part until the entire
+precision has been met. Any remaining positions are padded with '\texttt{0}'.
+Finally, the exponent is outputted in the standardized form.
+
+\subsubsection{Floating-point in hexadecimal format conversion}
+
+At first it is verified if the floating point number is a NaN or an
+infinite number. If that is the case, the string "\texttt{nan}"" or
+"\texttt{inf}" is outputted. 
+
+The hexadecimal format is the IEEE 754 hexidecimal view. Sinze the floating
+point number is assumed to be normalized, the conversion is a straight
+forward conversion by treating the number a hexadecimal. Every byte of
+the mantisse is outputted as such. Note that the exponent is displayed as
+a base-10 number such that the modulo/division steps take place to determine
+this value.
+
+\subsubsection{Character conversion}
+
+A character conversion is a casting operation to a \type{char} of the
+integer value.
+
+\subsubsection{String conversion}
+
+If the pointer to a string is a null-pointer, the "\texttt{(null)}" string
+is outputted. Otherwise, the string is copied with respect to the precision
+via the \function{strncpy} function to the output buffer.
+
+\subsection{Formatted input}
+
+The \function{\_\_vfscanf} function handles the formatted input. It scans
+through the format string one character at a time and processes the 
+conversion specifiers. 
+
+Each conversion specifier has a well-known format and may contain optional
+additions like length and field modifiers. While the entire conversion
+specifier is scanned, all this information it encounters is saved in
+temporary variables and flags such that they can be accessed while doing
+teh actual conversion. 
+
+There are five categories of conversions and each will be discussed in more
+detail in the following sections. Before every conversion takes place, all
+white space is skipped (unless the conversion is a character or a regular
+expression).
+
+\subsubsection{Integer conversion}
+
+As much integer digits are copied from the input stream to an internal
+buffer as the precision allows. In case of base-16, the leading "\texttt{0x}"
+or "\texttt{0X}" is also accepted. After that, the value is determined by
+using one of the \function{strtol} family of functions.
+
+\subsubsection{Floating-point conversion}
+
+As much floating point digits are copied from the input stream to an internal
+buffer as the precision allows. This includes the hexadecimal representation
+of a floating point number and the NaN/infinity strings. After that, the value
+is determined using one of the \function{strtod} family of functions.
+
+\subsubsection{Character conversion}
+
+The character conversion copies as much characters from the input stream
+as possible to fill up the field width. These characters are then copied to
+the actual buffer with a \function{strncpy} without adding an additional
+NULL character.
+
+\subsubsection{String conversion}
+
+The string conversion copies as much characters from the input stream as 
+possible to fill up the field width or until a white-space character is
+encountered. Thi string is zero-terminated and copied with a \function{strcpy}
+to the actual buffer.
+
+\subsubsection{Regular expression conversion}
+
+The regular expression will process every character it reads and processes it
+as long as the field width has not been reached or the character does not
+fall into the range specified by the regular expression. The resulting
+string will be zero-terminated and copied to the atual buffer through the
+\function{strcpy} function.
+
+\section{Character Input/Output functions}
+
+The \function{fgetc} and \function{fputc} functions operate directly on the 
+underlying \variable{getc\_} and \variable{putc\_} fields of the \type{FILE} 
+structure (see section~\ref{sec:FILE}). Therefore, they operate directly on 
+the \texttt{FILE} buffer and may result in device operations based on the
+buffering used and the state of the buffer.
+
+The line-based function \function{fgets} is implemented as a repeating 
+invocations of the character-based function \function{fgetc}. This process
+stops if an EOF or a '\texttt{\\n}' is encountered. 
+The \function{fputs} function operates directly on the \variable{write\_} field
+of the \type{FILE} structure. It writes the entire string (without examining
+the contents) until, but not including, the null-terminator.
+
+The \function{getc}, \function{getchar}, \function{gets}, \function{putc},
+\function{putchar} and \function{puts} functions are all implemented as macros 
+to the functions defined above. The \function{gets} assumes that the buffer
+specified is not larger than \macro{BUFSIZ}.
+
+The \function{ungetc} function pushes at most 4 characters onto a special
+buffer (the \variable{unget\_} field of the \texttt{FILE} structure). Any
+subsequent read operation will first consume from this push-back buffer.
+Note that the characters are not actually \textit{inserted} into the device.
+
+\section{Direct Input/Output functions}
+
+The \function{fread} function is implemented by a nested loop: the outer
+loop, loops over the number of members; the inner loop, loops over the size
+of each member. The actual data is thus read by calls to \function{fgetc}
+which is only efficient with full-buffering!
+
+In a similar way, the \function{fwrite} is implemented, with a nested loop
+over the array contents. Each byte is written by using a call to
+\function{fputc}.
+
+\section{File positioning functions}
+
+A position within a file is determined by the \type{fpos\_t} type. This is
+basically a \texttt{long} integer value that corresponds to the number of
+bytes from the beginning of the file. This file position indicator is used
+by most of the positioning functions. Note that these functions can only 
+operate successfully on file-devices. 
+
+All the file positioning functions refer to the \type{FILE} structure
+defined \function{\_seek} and \function{\_tell} functions. These functions
+in the buffer layer will do the proper buffer layer operations. In case
+of the \function{\_seek} function, the physical layer \function{seek\_}
+function is called to do the actual file positioning.
+
+The \function{fsetpos}, \function{fseek} and \function{rewind} functions invoke 
+the \function{\_seek} function. The \function{fgetpos} and \function{ftell}
+functions invoke the \function{\_tell} function.
+
+\section{Error handling functions}
+
+All the file processing functions may set or reset the error and the 
+end-of-file indicators. These indicators are stored in the \variable{flags\_} 
+field of the \type{FILE} structure and especially the bits that are indicated
+by \macro{\_\_IOERR} and \macro{\_\_IOEOF}. For more information about this
+structure, refer to section \ref{sec:FILE}. 
+
+The \function{clearerr}, \function{feof} and \function{ferror} functions
+operate directly on these two indicators. The \function{clearerr} function 
+forces them to be cleared; the \function{feof} function returns the status of
+the end-of-file indicator and the \function{ferror} function returns the status
+of the error indicator. 
+
+\index{indicator!end-of-file}
+\index{indicator!error}
+The criteria when an end-of-file indicator or an error indicator is set is
+established as follows. On the lowest layer of the \type{FILE} structure
+that handles the physical device I/O (see table~\ref{tab:layer1}, the
+functions that determine an \textit{error} other than an end-of-file
+condition will set the error indicator and return \texttt{-2}. In case they
+detect an end-of-file condition, the indicator will \textit{not} be set
+as that will be left to the buffer layer (the reason behind this is that in
+case of fully buffered I/O the library will pre-read data but has not returned
+that data back to the user yet). The function does however return \texttt{-1}
+(which is equal to \macro{EOF}).
+
+On the buffer layer (see table~\ref{tab:layer2}) it can be determined if the
+end-of-file indicator should be set. These functions react on the return
+statement of the I/O functions of the physical layer and on the status of
+the buffer. The end-of-file indicator will be set when there are no more
+characters available in the buffer \textit{and} the physical layer I/O
+function returns EOF.
+
+% Chapter =================================================================
+
+\chapter{General Utilities \texttt{stdlib.h}}
+\file*{stdlib.h}
+\file*{stdlib.cpp}
+
+A couple of type definitions are defined (some are also defined elsewhere in
+other header files). The \type{size\_t} is a type-definition to a 
+\texttt{unsigned int} that is large enough to hold the result of a 
+\macro{sizeof} operation.
+
+The \type{wchar\_t} is currently not supported.
+
+The \type{div\_t} is a type-definition to a structure that contains two
+\type{int} fields, a \variable{quot} and a \variable{rem} that define the
+quotient and the remainder of the \function{div} function. Similar are the
+\type{ldir\_} and the \type{lldiv\_t} but they hold respectively 
+\texttt{long int} and \texttt{long long int} typed fields.
+
+The \macro{NULL} macro expands to the value zero, typed as a pointer
+to void (\texttt{void*}).~\index{NULL@{\tt NULL}!defined as {\tt void*}}
+
+The \macro{EXIT\_FAILURE} is a macro that expands to the value \texttt{1} and
+indicates the failure condition value for the \function{exit} function. 
+
+The \macro{EXIT\_SUCCESS} is a macro that expands to the value \texttt{0} and
+indicates the success condition value for the \function{exit} function. 
+
+The \macro{RAND\_MAX} macro returns the maximum value returned by the
+random generator \function{rand} function. As it is a signed 32-bits integer
+that is returned (type \type{int}) from that function, the maximum number
+will be \texttt{0x7FFFFFFF} (equal to \macro{INT\_MAX}).
+
+The \macro{MB\_CUR\_MAX} macro is currently defined but not really supported
+as multibyte characters are not included.
+
+\section{Numeric conversion functions}
+
+All numeric conversions are mapped to one of the two low-level conversion
+routines. These routines (\function{\_\_strtold} and \function{\_\_strtoull})
+map a string to a \type*{long double} or a \type*{unsigned long long}. These
+functions accept all valid formats (including those accepted by the 
+\function{printf} and \function{scanf} family) and keep track of the minimum
+and maximum value allowed. These values are related to the size and type of
+the taregt variable. Therefore, it can detect underflow and overflow based
+on the target type while still implementing the conversion with one function.
+Furthermore, this low-level functions does not set the \variable{errno} but
+returns back to the caller if a range-error has occured. This is required
+because some functions do not set the \variable{errno} and others do. 
+
+The \function{atoi}, \function{atol} and \fucntion{atoll} functions all map
+onto the \function{\_\_strtoull} function but each with their own limits of
+the minimum and maximum value allowed. These three functions do not set the
+\variable{errno} variable in case of a range-error. The \function{strtol}, 
+\function{strtoll}, \function{strtoul} and \function{strtoull} are similar
+but differ in the fact that these set the \variable{errno} in case of an
+range error. All the integer conversion functions return either the
+maximum or minimum value (based on the sign of the value and the target type)
+in case of a range-error.
+
+\section{Pseudo-random sequence geneartion functions}
+
+The pseude-random generator is implemented as specified by \cite{posix}. This
+requires a seed that is maintained by every thread and is stored in the
+\variable{seed\_} of the \type{struct \_\_tls} structure 
+(see section~\ref{TLS}). The random number is a 16-bit value (eventhough the
+return type of the function is 32-bits!) that is guaranteed to be a
+positive number, such that \macro{RAND\_MAX} is equal to \texttt{0x7FFF}.
+
+% =========================================================================
+% BACK MATTER
+% =========================================================================
+
+\backmatter
+
+% Bibliography ============================================================
+
+\begin{thebibliography}{99}
+\bibitem{c99} ISO/IEC 9999:1999 (E) \emph{Programming languages -- C}
+\bibitem{posix} POSIX
+\end{thebibliography}
+
+% Index ===================================================================
+
+\printindex
+
+\end{document}
+

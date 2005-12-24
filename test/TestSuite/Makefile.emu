@@ -1,0 +1,48 @@
+# Copyright (C) 2002 Stefan Sinnige.
+# 
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+# 
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+# 
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+include ../../config.make
+
+EMUDIR=/cygdrive/s/epoc32/release/wins/deb
+CFLAGS=-nologo -GX -GR -Zp4 -MLd -W4 -Zi -Od -X -D_DEBUG
+INCLUDE=$(INCLUDES) -I.
+OBJECTS=	emu/TestSuite.o \
+		emu/TestLogger.o
+
+all: emu/TestSuite.lib
+
+clean:
+	rm -f emu/*.o emu/*.lib emu/*.idb emu/*.ilk emu/*.pdb *.pdb
+	rm -f *.ncb *.opt *.plg
+
+distclean: clean
+	rm -f test.dsp test.dsw
+
+emu/TestSuite.lib: $(OBJECTS) 
+	$(MSDEVAR) -out:$@ $^ 
+
+emu/%.o: %.c
+	$(MSDEVCC) -c $(CFLAGS) $(INCLUDE) -I../../src/include/epoc32 \
+	-D__DLL__ -D__WINS__ -D__VC32__ \
+	-Fo$@ $<
+
+emu/%.o: %.cpp
+	$(MSDEVCC) -c $(CFLAGS) $(INCLUDE) -I../../src/include/epoc32 \
+	-D__DLL__ -D__WINS__ -D__VC32__ \
+	-Fo$@ $<
+
+# vi: ai noexpandtab
+

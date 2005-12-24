@@ -1,0 +1,81 @@
+# Copyright (C) 2002 Stefan Sinnige.
+# 
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+# 
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+# 
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+include ../config.make
+
+CFLAGS=-nostdinc -fno-leading-underscore -fno-builtin -mshort-load-bytes -msoft-float -mapcs-32 -mcpu=arm710 -fomit-frame-pointer -fcheck-new -fvtable-thunks  -O2
+EEXE=../lib/arm/eexe.o
+ECRT0=../lib/arm/ecrt0.o
+LIBS=-L../lib/arm -lc99 -leuser 
+LOGLIBS=-LTestSuite/arm -lTestSuite -L../lib/arm -lefsrv 
+LIBSEXPANDED=../lib/arm/libc99.a ../lib/arm/libeuser.a 
+LOGLIBSEXPANDED=TestSuite/arm/libTestSuite.a ../lib/arm/libefsrv.a 
+INCLUDE=$(INCLUDES) -I../include -ITestSuite
+TESTOBJS=	arm/test.o \
+		arm/test-ctype.o \
+		arm/test-errno.o \
+		arm/test-fenv.o \
+		arm/test-float.o \
+		arm/test-inttypes.o \
+		arm/test-iso646.o \
+		arm/test-limits.o \
+		arm/test-locale.o \
+		arm/test-math.o \
+		arm/test-setjmp.o \
+		arm/test-stdarg.o \
+		arm/test-stdbool.o \
+		arm/test-stddef.o \
+		arm/test-stdint.o \
+		arm/test-stdio.o \
+		arm/test-stdlib.o \
+
+all: arm/test.exe
+
+clean:
+	rm -f arm/*.bas arm/*.exp arm/*.map arm/*.def
+	rm -f arm/*.o arm/*.in arm/*.exe
+
+distclean: clean
+
+arm/%.exe: arm/%.in
+	$(ARMLD) -s -e _E32Startup --base-file arm/$*.bas -o $@ $(EEXE) \
+		--whole-archive $< --no-whole-archive $(ECRT0) \
+		--start-group $(LIBS) $(LOGLIBS) --end-group
+	$(ARMDLLTOOL) --output-exp arm/$*.exp --base-file arm/$*.bas $(EEXE) $<\
+		$(ECRT0) $(LIBSEXPANDED) $(LOGLIBSEXPANDED)
+	$(ARMLD) -s -e _E32Startup -Map arm/$*.map -o $@ arm/$*.exp $(EEXE) \
+	    --whole-archive $< --no-whole-archive $(ECRT0) \
+		--start-group $(LIBS) $(LOGLIBS) --end-group
+	$(PETRAN) $@ $@ -nocall -uid1 0x1000007a -uid2 0x1000007a \
+		-uid3 0x00000000 > /dev/null
+	rm -f arm/$*.bas arm/$*.exp arm/$*.map
+
+arm/%.in: arm/%.o
+	$(ARMAR) cr $@ $^
+	$(ARMRANLIB) $@
+	
+arm/%.o: %.c
+	$(ARMCC) -c $(CFLAGS) $(INCLUDE) -o $@ $<
+
+arm/%.o: %.cpp
+	$(ARMCC) -c $(CFLAGS) $(INCLUDE) \
+	-D__DLL__ -D__MARM__ -D__EPOC32__ -D__GCC32__ -I../src/include/epoc32 \
+	-o $@ $<
+
+arm/test.in: $(TESTOBJS) 
+
+# vi: ai noexpandtab
+

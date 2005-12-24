@@ -1,0 +1,3618 @@
+--- orig/gcc-2.95.3/Makefile.in	1999-06-23 00:44:42.000000000 +0200
++++ patched/gcc-2.95.3/Makefile.in	2004-05-07 08:49:39.735756900 +0200
+@@ -272,7 +272,8 @@
+     if [ "$(host_canonical)" = "$(target_canonical)" ] ; then \
+       echo $(AS); \
+     else \
+-       t='$(program_transform_name)'; echo as | sed -e 's/x/x/' $$t ; \
++       t='$(program_transform_name)'; echo as | sed -e 's/x/x/' $$t | \
++         sed s,^,$(prefix)/bin/,; \
+     fi; \
+   fi`
+ 
+@@ -283,7 +284,8 @@
+     if [ "$(host_canonical)" = "$(target_canonical)" ] ; then \
+       echo $(LD); \
+     else \
+-       t='$(program_transform_name)'; echo ld | sed -e 's/x/x/' $$t ; \
++       t='$(program_transform_name)'; echo ld | sed -e 's/x/x/' $$t | \
++         sed s,^,$(prefix)/bin/,; \
+     fi; \
+   fi`
+ 
+@@ -294,7 +296,8 @@
+     if [ "$(host_canonical)" = "$(target_canonical)" ] ; then \
+       echo $(DLLTOOL); \
+     else \
+-       t='$(program_transform_name)'; echo dlltool | sed -e 's/x/x/' $$t ; \
++       t='$(program_transform_name)'; echo dlltool | sed -e 's/x/x/' $$t | \
++         sed s,^,$(prefix)/bin/,; \
+     fi; \
+   fi`
+ 
+@@ -305,7 +308,8 @@
+     if [ "$(host_canonical)" = "$(target_canonical)" ] ; then \
+       echo $(WINDRES); \
+     else \
+-       t='$(program_transform_name)'; echo windres | sed -e 's/x/x/' $$t ; \
++       t='$(program_transform_name)'; echo windres | sed -e 's/x/x/' $$t | \
++         sed s,^,$(prefix)/bin/,; \
+     fi; \
+   fi`
+ 
+@@ -316,7 +320,8 @@
+     if [ "$(host_canonical)" = "$(target_canonical)" ] ; then \
+       echo $(AR); \
+     else \
+-       t='$(program_transform_name)'; echo ar | sed -e 's/x/x/' $$t ; \
++       t='$(program_transform_name)'; echo ar | sed -e 's/x/x/' $$t | \
++         sed s,^,$(prefix)/bin/,; \
+     fi; \
+   fi`
+ 
+@@ -327,7 +332,8 @@
+     if [ "$(host_canonical)" = "$(target_canonical)" ] ; then \
+       echo $(RANLIB); \
+     else \
+-       t='$(program_transform_name)'; echo ranlib | sed -e 's/x/x/' $$t ; \
++       t='$(program_transform_name)'; echo ranlib | sed -e 's/x/x/' $$t | \
++         sed s,^,$(prefix)/bin/,; \
+     fi; \
+   fi`
+ 
+@@ -338,7 +344,8 @@
+     if [ "$(host_canonical)" = "$(target_canonical)" ] ; then \
+       echo $(NM); \
+     else \
+-       t='$(program_transform_name)'; echo nm | sed -e 's/x/x/' $$t ; \
++       t='$(program_transform_name)'; echo nm | sed -e 's/x/x/' $$t | \
++         sed s,^,$(prefix)/bin/,; \
+     fi; \
+   fi`
+ 
+@@ -755,26 +762,7 @@
+ 
+ # This is a list of the targets for all of the modules which are compiled
+ # using $(TARGET_FLAGS_TO_PASS).
+-ALL_TARGET_MODULES = \
+-	all-target-libio \
+-	all-target-libstdc++ \
+-	all-target-librx \
+-	all-target-libg++ \
+-	all-target-newlib \
+-	all-target-libf2c \
+-	all-target-libchill \
+-	all-target-libobjc \
+-	all-target-winsup \
+-	all-target-libgloss \
+-	all-target-libiberty \
+-	all-target-gperf \
+-	all-target-examples \
+-	all-target-libstub \
+-	all-target-libjava \
+-	all-target-zlib \
+-	all-target-boehm-gc \
+-	all-target-qthreads \
+-	all-target-cygmon
++ALL_TARGET_MODULES = 
+ 
+ # This is a list of the configure targets for all of the modules which
+ # are compiled using the target tools.
+@@ -819,23 +807,7 @@
+ 
+ # This is a list of the install targets for all of the modules which are
+ # compiled using $(TARGET_FLAGS_TO_PASS).
+-INSTALL_TARGET_MODULES = \
+-	install-target-libio \
+-	install-target-libstdc++ \
+-	install-target-libg++ \
+-	install-target-newlib \
+-	install-target-libf2c \
+-	install-target-libchill \
+-	install-target-libobjc \
+-	install-target-winsup \
+-	install-target-libgloss \
+-	install-target-libiberty \
+-	install-target-bsp \
+-	install-target-libjava \
+-	install-target-zlib \
+-	install-target-boehm-gc \
+-	install-target-qthreads \
+-	install-target-gperf
++INSTALL_TARGET_MODULES = 
+ 
+ # This is a list of the targets for which we can do a clean-{target}.
+ CLEAN_MODULES = \
+--- orig/gcc-2.95.3/gcc/Makefile.in	2001-01-25 15:02:58.000000000 +0100
++++ patched/gcc-2.95.3/gcc/Makefile.in	2004-05-07 08:49:39.765800100 +0200
+@@ -357,7 +357,7 @@
+ 
+ # Additional options to use when compiling libgcc2.a.
+ # Some targets override this to -Iinclude
+-LIBGCC2_INCLUDES =
++LIBGCC2_INCLUDES = -I../../../include
+ 
+ # Additional target-dependent options for compiling libgcc2.a.
+ TARGET_LIBGCC2_CFLAGS = 
+@@ -368,6 +368,7 @@
+ 
+ # libgcc1-test target (must also be overridable for a target)
+ LIBGCC1_TEST = libgcc1-test
++LIBGCC1_TEST_CFLAGS = -fno-leading-underscore -mshort-load-bytes -ffunction-sections -Wa,--no-warn -Dinhibit_libc
+ 
+ # List of extra executables that should be compiled for this target machine
+ # that are used for compiling from source code to object code.
+@@ -839,7 +840,7 @@
+ # Note that we can compile enquire using the cross-compiler just built,
+ # although we can't run it on this machine.
+ all.cross: native gcc-cross specs stmp-headers $(STMP_FIXPROTO) $(LIBGCC) \
+-	$(LIBGCC1_TEST) $(EXTRA_PARTS) lang.all.cross doc
++	$(EXTRA_PARTS) lang.all.cross doc
+ # This is what to compile if making gcc with a cross-compiler.
+ all.build: native xgcc$(exeext) cpp$(exeext) $(EXTRA_PARTS) lang.all.build
+ # This is what must be made before installing GCC and converting libraries.
+@@ -867,10 +868,10 @@
+ # If it does, then there are sufficient replacements for libgcc1.a.
+ libgcc1-test: libgcc1-test.o native $(GCC_PARTS)
+ 	@echo "Testing libgcc1.  Ignore linker warning messages."
+-	$(GCC_FOR_TARGET) $(GCC_CFLAGS) libgcc1-test.o -o libgcc1-test \
++	$(GCC_FOR_TARGET) $(GCC_CFLAGS) $(LIBGCC1_TEST_CFLAGS) libgcc1-test.o -o libgcc1-test \
+ 	  -nostartfiles -nostdlib `$(GCC_FOR_TARGET) --print-libgcc-file-name`
+ libgcc1-test.o: libgcc1-test.c native xgcc$(exeext)
+-	$(GCC_FOR_TARGET) $(GCC_CFLAGS) $(ALL_CPPFLAGS) -c $(srcdir)/libgcc1-test.c
++	$(GCC_FOR_TARGET) $(GCC_CFLAGS) $(LIBGCC1_TEST_CFLAGS) $(ALL_CPPFLAGS) -c $(srcdir)/libgcc1-test.c
+ 
+ # Recompile all the language-independent object files.
+ # This is used only if the user explicitly asks for it.
+--- orig/gcc-2.95.3/gcc/cccp.c	2001-01-25 15:03:00.000000000 +0100
++++ patched/gcc-2.95.3/gcc/cccp.c	2004-05-07 08:49:39.785828900 +0200
+@@ -2059,7 +2059,7 @@
+   if (in_fname == NULL || *in_fname == 0) {
+     in_fname = "";
+     f = 0;
+-  } else if ((f = open (in_fname, O_RDONLY, 0666)) < 0)
++  } else if ((f = open (in_fname, O_RDONLY|O_TEXT, 0666)) < 0)
+     goto perror;
+ 
+   if (fstat (f, &st) != 0)
+@@ -4700,7 +4700,7 @@
+ 	do {
+ 	  sprintf (pcftry, "%s%d", fname, pcfnum++);
+ 
+-	  pcf = open (pcftry, O_RDONLY, 0666);
++	  pcf = open (pcftry, O_RDONLY|O_TEXT, 0666);
+ 	  if (pcf != -1)
+ 	    {
+ 	      struct stat s;
+@@ -5072,7 +5072,7 @@
+       || ! inc->control_macro
+       || (inc->control_macro[0] && ! lookup (inc->control_macro, -1, -1))) {
+ 
+-    fd = open (fname, O_RDONLY, 0);
++    fd = open (fname, O_RDONLY|O_TEXT, 0);
+ 
+     if (fd < 0)
+       {
+--- orig/gcc-2.95.3/gcc/configure	2001-03-16 15:13:48.000000000 +0100
++++ patched/gcc-2.95.3/gcc/configure	2004-05-07 08:49:39.825886500 +0200
+@@ -3138,6 +3138,11 @@
+ 	arc-*-elf*)
+ 		extra_parts="crtinit.o crtfini.o"
+ 		;;
++	arm-epoc-pe)
++		tm_file=arm/epoc.h
++		tmake_file=arm/t-pe
++		extra_objs=pe.o
++		;;
+ 	arm-*-coff* | armel-*-coff*)
+ 		tm_file=arm/coff.h
+ 		tmake_file=arm/t-bare
+--- orig/gcc-2.95.3/gcc/libgcc2.c	2004-05-07 10:16:14.741195500 +0200
++++ patched/gcc-2.95.3/gcc/libgcc2.c	2004-05-07 11:59:01.796673000 +0200
+@@ -3036,20 +3036,7 @@
+ /* Shared exception handling support routines.  */
+ 
+ extern void __default_terminate (void) __attribute__ ((__noreturn__));
+-
+-void
+-__default_terminate ()
+-{
+-  abort ();
+-}
+-
+-void (*__terminate_func)() = __default_terminate;
+-
+-void
+-__terminate ()
+-{
+-  (*__terminate_func)();
+-}
++extern void __terminate (void) __attribute__ ((__noreturn__));
+ 
+ void *
+ __throw_type_match (void *catch_type, void *throw_type, void *obj)
+@@ -3120,29 +3107,18 @@
+ 
+ /* Pointer to function to return EH context. */
+ 
+-static struct eh_context *eh_context_initialize ();
+-static struct eh_context *eh_context_static ();
++extern struct eh_context *eh_context_initialize ();
++extern struct eh_context *eh_context_static ();
+ #if __GTHREADS
+ static struct eh_context *eh_context_specific ();
+ #endif
+ 
+-static struct eh_context *(*get_eh_context) () = &eh_context_initialize;
+-
+-/* Routine to get EH context.
+-   This one will simply call the function pointer. */
+-
+-void *
+-__get_eh_context ()
+-{
+-  return (void *) (*get_eh_context) ();
+-}
+-
+ /* Get and set the language specific info pointer. */
+ 
+ void **
+ __get_eh_info ()
+ {
+-  struct eh_context *eh = (*get_eh_context) ();
++  struct eh_context *eh = __get_eh_context();
+   return &eh->info;
+ }
+ 
+@@ -3153,9 +3129,9 @@
+   /* Try to create the key.  If it fails, revert to static method,
+      otherwise start using thread specific EH contexts. */
+   if (__gthread_key_create (&eh_context_key, &eh_context_free) == 0)
+-    get_eh_context = &eh_context_specific;
++    __set_eh_context (eh_context_specific);
+   else
+-    get_eh_context = &eh_context_static;
++    __set_eh_context (eh_context_static);
+ }
+ #endif /* no __GTHREADS */
+ 
+@@ -3163,7 +3139,7 @@
+    This will be called only once, since we change GET_EH_CONTEXT
+    pointer to another routine. */
+ 
+-static struct eh_context *
++struct eh_context *
+ eh_context_initialize ()
+ {
+ #if __GTHREADS
+@@ -3173,38 +3149,20 @@
+      Some systems have dummy thread routines in their libc that
+      return a success (Solaris 2.6 for example). */
+   if (__gthread_once (&once, eh_threads_initialize) != 0
+-      || get_eh_context == &eh_context_initialize)
++      || __get_eh_context () == eh_context_initialize ())
+     {
+       /* Use static version of EH context. */
+-      get_eh_context = &eh_context_static;
++      __set_eh_context (eh_context_static);
+     }
+ 
+ #else /* no __GTHREADS */
+ 
+   /* Use static version of EH context. */
+-  get_eh_context = &eh_context_static;
++  __set_eh_context (eh_context_static);
+ 
+ #endif /* no __GTHREADS */
+ 
+-  return (*get_eh_context) ();
+-}
+-
+-/* Return a static EH context. */
+-
+-static struct eh_context *
+-eh_context_static ()
+-{
+-  static struct eh_context eh;
+-  static int initialized;
+-  static void *top_elt[2];
+-
+-  if (! initialized)
+-    {
+-      initialized = 1;
+-      memset (&eh, 0, sizeof eh);
+-      eh.dynamic_handler_chain = top_elt;
+-    }
+-  return &eh;
++  return __get_eh_context();
+ }
+ 
+ #if __GTHREADS
+@@ -3242,7 +3200,7 @@
+ void ***
+ __get_dynamic_handler_chain ()
+ {
+-  struct eh_context *eh = (*get_eh_context) ();
++  struct eh_context *eh = __get_eh_context();
+   return &eh->dynamic_handler_chain;
+ }
+ 
+@@ -3259,7 +3217,7 @@
+ void
+ __sjthrow ()
+ {
+-  struct eh_context *eh = (*get_eh_context) ();
++  struct eh_context *eh = __get_eh_context();
+   void ***dhc = &eh->dynamic_handler_chain;
+   void *jmpbuf;
+   void (*func)(void *, int);
+@@ -3337,7 +3295,7 @@
+ void
+ __sjpopnthrow ()
+ {
+-  struct eh_context *eh = (*get_eh_context) ();
++  struct eh_context *eh = __get_eh_context();
+   void ***dhc = &eh->dynamic_handler_chain;
+   void (*func)(void *, int);
+   void *arg;
+@@ -3894,7 +3852,7 @@
+ void
+ __throw ()
+ {
+-  struct eh_context *eh = (*get_eh_context) ();
++  struct eh_context *eh = __get_eh_context();
+   void *pc, *handler;
+   long offset;
+ 
+@@ -3940,7 +3898,7 @@
+ __rethrow (index)
+      void *index;
+ {
+-  struct eh_context *eh = (*get_eh_context) ();
++  struct eh_context *eh = __get_eh_context();
+   void *pc, *handler;
+   long offset;
+ 
+--- orig/gcc-2.95.3/gcc/varasm.c	2001-02-19 15:02:02.000000000 +0100
++++ patched/gcc-2.95.3/gcc/varasm.c	2004-05-07 08:49:39.805857700 +0200
+@@ -172,6 +172,9 @@
+ /* Text of section name when in_section == in_named.  */
+ static char *in_named_name;
+ 
++/* Flag to indicate that we are constructing a type_info node */
++static int in_type_info_flag = 0;
++
+ /* Define functions like text_section for any extra sections.  */
+ #ifdef EXTRA_SECTION_FUNCTIONS
+ EXTRA_SECTION_FUNCTIONS
+@@ -470,6 +473,31 @@
+ #endif
+ #endif
+ }
++
++/* Start constructing a type-info node */
++
++void
++start_type_info_node()
++{
++  in_type_info_flag = 1;
++}
++
++/* Finished constructing a type-info node */
++
++void
++finish_type_info_node()
++{
++  in_type_info_flag = 0;
++}
++
++/* Check if we are constructing a type_info node */
++
++int
++in_type_info_node()
++{
++  return in_type_info_flag;
++}
++
+ 
+ /* Create the rtl to represent a function, for a function definition.
+    DECL is a FUNCTION_DECL node which describes which function.
+@@ -1475,12 +1503,6 @@
+     }
+ #endif
+ 
+-  /* Output any data that we will need to use the address of.  */
+-  if (DECL_INITIAL (decl) == error_mark_node)
+-    reloc = contains_pointers_p (TREE_TYPE (decl));
+-  else if (DECL_INITIAL (decl))
+-    reloc = output_addressed_constants (DECL_INITIAL (decl));
+-
+ #ifdef ASM_OUTPUT_SECTION_NAME
+   if ((flag_data_sections != 0
+        && DECL_SECTION_NAME (decl) == NULL_TREE)
+@@ -1488,6 +1510,20 @@
+     UNIQUE_SECTION (decl, reloc);
+ #endif
+ 
++  /* If we are constructing a type info node, defer the actual output of
++   * the constant until after the definition of the structure. */
++
++  if (in_type_info_node())
++    {
++      defer_addressed_constants();
++    }
++
++  /* Output any data that we will need to use the address of.  */
++  if (DECL_INITIAL (decl) == error_mark_node)
++    reloc = contains_pointers_p (TREE_TYPE (decl));
++  else if (DECL_INITIAL (decl))
++    reloc = output_addressed_constants (DECL_INITIAL (decl));
++
+   /* Switch to the appropriate section.  */
+   variable_section (decl, reloc);
+ 
+@@ -1572,6 +1608,12 @@
+   /* There must be a statement after a label.  */
+   ;
+ #endif
++
++  if (in_type_info_node())
++    {
++      output_deferred_addressed_constants();
++    }
++
+ }
+ 
+ /* Return 1 if type TYPE contains any pointers.  */
+@@ -2944,17 +2986,24 @@
+ 
+   /* Compute hash code of EXP.  Search the descriptors for that hash code
+      to see if any of them describes EXP.  If yes, the descriptor records
+-     the label number already assigned.  */
++     the label number already assigned.  
++     If we are outputting a type-info node, always output a unique label
++     to enforce that a whole type-info section is constructed without
++     references outside the section, with the exception of function
++     pointers. That is accomplsihed by not searching for equal constants. */
+ 
+   hash = const_hash (exp) % MAX_HASH_TABLE;
+-      
+-  for (desc = const_hash_table[hash]; desc; desc = desc->next)
+-    if (compare_constant (exp, desc))
+-      {
+-	found = desc->label;
+-	break;
+-      }
+-      
++     
++  if (!in_type_info_node ())
++    {
++      for (desc = const_hash_table[hash]; desc; desc = desc->next)
++        if (compare_constant (exp, desc))
++          {
++	    found = desc->label;
++	    break;
++          }
++    }
++
+   if (found == 0)
+     {
+       /* No constant equal to EXP is known to have been output.
+@@ -3057,20 +3106,27 @@
+ {
+   int align;
+ 
+-  if (IN_NAMED_SECTION (exp))
+-    named_section (exp, NULL, reloc);
+-  else
++  /* If we are constructing a type_info node, this is the name of the
++   * type_info that we output. In that case we are already in the
++   * named section. Otherwise we change to the correct section. */
++
++  if (!in_type_info_node())
+     {
+-      /* First switch to text section, except for writable strings.  */
++      if (IN_NAMED_SECTION (exp))
++        named_section (exp, NULL, reloc);
++      else
++        {
++          /* First switch to text section, except for writable strings.  */
+ #ifdef SELECT_SECTION
+-      SELECT_SECTION (exp, reloc);
++          SELECT_SECTION (exp, reloc);
+ #else
+-      if (((TREE_CODE (exp) == STRING_CST) && flag_writable_strings)
+-	  || (flag_pic && reloc))
+-	data_section ();
+-      else
+-	readonly_data_section ();
++          if (((TREE_CODE (exp) == STRING_CST) && flag_writable_strings)
++	      || (flag_pic && reloc))
++	    data_section ();
++          else
++	    readonly_data_section ();
+ #endif
++        }
+     }
+ 
+   /* Align the location counter as required by EXP's data type.  */
+--- orig/gcc-2.95.3/gcc/config/fp-bit.c	1998-12-16 21:59:49.000000000 +0100
++++ patched/gcc-2.95.3/gcc/config/fp-bit.c	2004-05-07 08:49:39.835900900 +0200
+@@ -389,13 +389,23 @@
+ #define isinf(x) 0
+ #else
+ 
++#ifdef FLOAT
++const static fp_number_type thenan = {CLASS_SNAN, 
++                                      0, 
++                                      0x7F8, 
++                                      0xCFFFFF};
++#else
++const static fp_number_type thenan = {CLASS_SNAN, 
++                                      0, 
++                                      0x7FF, 
++                                      0x0FFFFFFFFFFFFFULL};
++#endif
++
+ INLINE
+ static fp_number_type *
+ nan ()
+ {
+-  static fp_number_type thenan;
+-
+-  return &thenan;
++  return (fp_number_type*)&thenan;
+ }
+ 
+ INLINE
+--- orig/gcc-2.95.3/gcc/config/arm/arm.h	2001-01-25 15:03:26.000000000 +0100
++++ patched/gcc-2.95.3/gcc/config/arm/arm.h	2004-05-07 08:49:39.845915300 +0200
+@@ -116,9 +116,11 @@
+ #define CPP_PREDEFINES  "-Darm -Acpu(arm) -Amachine(arm)"
+ #endif
+ 
++#ifndef CPP_SPEC
+ #define CPP_SPEC "\
+ %(cpp_cpu_arch) %(cpp_apcs_pc) %(cpp_float) \
+ %(cpp_endian) %(subtarget_cpp_spec)"
++#endif
+ 
+ /* Set the architecture define -- if -march= is set, then it overrides
+    the -mcpu= setting.  */
+@@ -212,7 +214,9 @@
+ /* Default is little endian, which doesn't define anything. */
+ #define CPP_ENDIAN_DEFAULT_SPEC ""
+ 
++#ifndef CC1_SPEC
+ #define CC1_SPEC ""
++#endif
+ 
+ /* This macro defines names of additional specifications to put in the specs
+    that can be used in various specifications like CC1_SPEC.  Its definition
+--- orig/gcc-2.95.3/gcc/config/arm/epoc.h	2004-05-07 08:49:39.865944100 +0200
++++ patched/gcc-2.95.3/gcc/config/arm/epoc.h	2004-05-07 08:49:39.865944100 +0200
+@@ -0,0 +1,464 @@
++/* Definitions of target machine for GNU compiler.  ARM on EPOC platform
++   Copyright (C) 2002, Stefan Sinnige.
++
++This file is part of GNU CC.
++
++GNU CC is free software; you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation; either version 2, or (at your option)
++any later version.
++
++GNU CC is distributed in the hope that it will be useful,
++but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++GNU General Public License for more details.
++
++You should have received a copy of the GNU General Public License
++along with GNU CC; see the file COPYING.  If not, write to
++the Free Software Foundation, 59 Temple Place - Suite 330,
++Boston, MA 02111-1307, USA.  */
++
++#ifndef __EPOC_H__
++#define __EPOC_H__
++
++/* EPOC supports the PE object format. We first include the arm.h to
++   define all the generic macros. Additional ones and re-definitions are
++   supplied by the pe.h and finally this file will add even more or
++   redefine those defined in these two header files. */
++
++#include "arm/arm.h"
++#include "arm/pe.h"
++
++/*
++ * CONTROLLING THE COMPILATION DRIVER
++ */
++ 
++/* Specifications for the assembler */
++#undef ASM_SPEC
++#define ASM_SPEC \
++    "%{mcpu=*:-mcpu=%*} %{mbig-endian:-EB} -W"
++
++/* Specification for the linker */
++#undef LINK_SPEC
++#define LINK_SPEC \
++    "%{mbig-endian:-EB} -X %{!dll:-e _E32Startup} %{dll:-e _E32Dll}"
++
++/* Library specifications passed at the end of the linker command */
++#undef LIB_SPEC
++#define LIB_SPEC "%{dll:edll.o} %{!dll:eexe.o}"
++
++/* Specification of the start-file, used at the start of the linker command */
++#undef STARTFILE_SPEC
++#define STARTFILE_SPEC  "ecrt0.o%s"
++
++/*
++ * RUN_TIME TARGET SPECIFICATION
++ */
++
++/* CPP Pre defines passed to the C pre-processor */
++#undef CPP_PREDEFINES
++#define CPP_PREDEFINES \
++    "-Darm -D__epoc__ -Acpu(arm) -Amachine(arm)"
++
++/* The compiler version */
++#undef TARGET_VERSION
++#define TARGET_VERSION fputs (" (ARM/EPOC)", stderr);
++
++/*
++ * LAYOUT OF SOURCE LANGUAGE DATA TYPES
++ */
++
++/* 'char' is default a 'signed char' */
++#undef DEFAULT_SIGNED_CHAR
++#define DEFAULT_SIGNED_CHAR 1
++ 
++/* The size_t type definition */
++#undef SIZE_TYPE
++#define SIZE_TYPE "unsigned int"
++
++/*
++ * DIVIDING THE OUPUT INTO SECTIONS (TEXTS, DATA, ...)
++ */
++
++/* Assembler operation to precede instructions and read-only data */
++#undef TEXT_SECTION_ASM_OP
++#define TEXT_SECTION_ASM_OP ".text"
++
++/* Assembler operation to precede writable initialized data */
++#undef DATA_SECTION_ASM_OP
++#define DATA_SECTION_ASM_OP ".data"
++
++/* Assembler operation to precede uninitialized global data */
++#undef BSS_SECTION_ASM_OP
++#define BSS_SECTION_ASM_OP ".bss"
++
++/* Make sure the initialization code section does not exist */
++#undef INIT_SECTION_ASM_OP
++
++/* List of other sections. SUBTARGET_EXTRA_SECTIONS is defined in pe.h */
++#undef EXTRA_SECTIONS
++#define EXTRA_SECTIONS SUBTARGET_EXTRA_SECTIONS in_rdata, in_ctors, in_dtors
++
++/* A list of extra section function definitions. The SUBTARGET_EXTRA_SECTION_
++   FUCNTIONS is defined in pe.h */
++#undef EXTRA_SECTION_FUNCTIONS
++#define EXTRA_SECTION_FUNCTIONS \
++  RDATA_SECTION_FUNCTION        \
++  CTORS_SECTION_FUNCTION        \
++  DTORS_SECTION_FUNCTION        \
++  SUBTARGET_EXTRA_SECTION_FUNCTIONS
++
++/* Read-only variables, constants and jump tables section name */
++#undef  READONLY_DATA_SECTION
++#define READONLY_DATA_SECTION   rdata_section
++
++/* Jump tables go into the text section, not in the read-only data section */
++#undef JUMP_TABLES_IN_TEXT_SECTION
++#define JUMP_TABLES_IN_TEXT_SECTION 1
++
++/*
++ * OVERALL FRAMEWORK OF AN ASSEMBLER FILE
++ */
++ 
++/* The comment in the target assembler language until the end of line */
++#undef ASM_COMMENT_START
++#define ASM_COMMENT_START   "@"
++
++/* Application defined assembler block start and end */
++#undef ASM_APP_ON
++#define ASM_APP_ON ""
++
++#undef ASM_APP_OFF
++#define ASM_APP_OFF ""
++
++/*
++ * OUTPUT OF DATA
++ */
++ 
++/* Output a switch to section NAME for object DECL (that is either
++   FUNCTION_DECL or VAR_DECL or NULL_TREE). RELOC indicates whether EXP
++   requires link-time relocations. */
++#undef ASM_OUTPUT_SECTION_NAME   
++#define ASM_OUTPUT_SECTION_NAME(STREAM, DECL, NAME, RELOC) \
++do {                                                            \
++  if ((DECL) && TREE_CODE (DECL) == FUNCTION_DECL)              \
++    fprintf (STREAM, "\t.section %s,\"x\"\n", (NAME));          \
++  else if ((DECL) && DECL_READONLY_SECTION (DECL, RELOC))       \
++    fprintf (STREAM, "\t.section %s,\"\"\n", (NAME));           \
++  else                                                          \
++    fprintf (STREAM, "\t.section %s,\"w\"\n", (NAME));          \
++  /* Functions may have been compiled at various levels of      \
++     optimization so we can't use 'same_sie' here. Instead,     \
++     have the linker pick one. */                               \
++  if ((DECL) && DECL_ONE_ONLY (DECL))                           \
++    fprintf (STREAM, "\t.linkonce %s\n",                        \
++        TREE_CODE (DECL) == FUNCTION_DECL ? "discard"           \
++                                          : "same_size");       \
++} while (0)
++
++/* Output constants of various types. */
++#undef ASM_OUTPUT_LONG_DOUBLE
++#define ASM_OUTPUT_LONG_DOUBLE(STREAM,VALUE)				\
++do { char dstr[30];							\
++     long l[3];								\
++     REAL_VALUE_TO_TARGET_LONG_DOUBLE (VALUE, l);			\
++     REAL_VALUE_TO_DECIMAL (VALUE, "%.20g", dstr);			\
++     fprintf (STREAM, "\t.long 0x%lx,0x%lx,0x%lx\t%s long double %s\n", \
++	      l[0], l[1], l[2], ASM_COMMENT_START, dstr);		\
++   } while (0)
++
++#undef ASM_OUTPUT_DOUBLE
++#define ASM_OUTPUT_DOUBLE(STREAM, VALUE)  				\
++do { char dstr[30];							\
++     long l[2];								\
++     REAL_VALUE_TO_TARGET_DOUBLE (VALUE, l);				\
++     REAL_VALUE_TO_DECIMAL (VALUE, "%.14g", dstr);			\
++     fprintf (STREAM, "\t.long 0x%lx, 0x%lx\t%s double %s\n", l[0],	\
++	      l[1], ASM_COMMENT_START, dstr);				\
++   } while (0)
++
++#undef ASM_OUTPUT_FLOAT
++#define ASM_OUTPUT_FLOAT(STREAM, VALUE)					\
++do { char dstr[30];							\
++     long l;								\
++     REAL_VALUE_TO_TARGET_SINGLE (VALUE, l);				\
++     REAL_VALUE_TO_DECIMAL (VALUE, "%.7g", dstr);			\
++     fprintf (STREAM, "\t.word 0x%lx\t%s float %s\n", l,		\
++	      ASM_COMMENT_START, dstr);					\
++   } while (0);
++
++#undef ASM_OUTPUT_INT
++#define ASM_OUTPUT_INT(STREAM, EXP)		\
++  {						\
++    fprintf (STREAM, "\t.word\t");		\
++    OUTPUT_INT_ADDR_CONST (STREAM, (EXP));	\
++    fputc ('\n', STREAM);			\
++  }
++
++#undef ASM_OUTPUT_SHORT
++#define ASM_OUTPUT_SHORT(STREAM, EXP)  \
++  (fprintf (STREAM, "\t.short\t"),     \
++   output_addr_const (STREAM, (EXP)),  \
++   fputc ('\n', STREAM))
++
++#undef ASM_OUTPUT_CHAR
++#define ASM_OUTPUT_CHAR(STREAM, EXP)  \
++  (fprintf (STREAM, "\t.byte\t"),      \
++   output_addr_const (STREAM, (EXP)),  \
++   fputc ('\n', STREAM))
++
++#undef ASM_OUTPUT_BYTE
++#define ASM_OUTPUT_BYTE(STREAM, VALUE)  	\
++  fprintf (STREAM, "\t.byte\t%d\n", VALUE)
++
++#undef ASM_OUTPUT_ASCII
++#define ASM_OUTPUT_ASCII(STREAM, PTR, LEN)  \
++  output_ascii_pseudo_op ((STREAM), (unsigned char *)(PTR), (LEN))
++
++/* The assembler's open and close parenthesis */
++#undef ASM_OPEN_PAREN
++#define ASM_OPEN_PAREN "("
++#undef ASM_CLOSE_PAREN
++#define ASM_CLOSE_PAREN ")"
++
++/*
++ * OUTPUT OF UNINITIALIZED VARIABLES
++ */
++
++/* Output a variable with the proper alignment */
++#undef ASM_OUTPUT_ALIGNED_BSS     
++#define ASM_OUTPUT_ALIGNED_BSS(STREAM,DECL,NAME,SIZE,ALIGN) \
++  asm_output_aligned_bss (STREAM, DECL, NAME, SIZE, ALIGN)
++
++/* Output a local common label with the proper alignment */
++#undef ASM_OUTPUT_ALIGNED_LOCAL
++#define ASM_OUTPUT_ALIGNED_LOCAL(STREAM,NAME,SIZE,ALIGN)		\
++  do {									\
++    bss_section ();							\
++    ASM_OUTPUT_ALIGN (STREAM, floor_log2 (ALIGN / BITS_PER_UNIT));	\
++    ASM_OUTPUT_LABEL (STREAM, NAME);					\
++    fprintf (STREAM, "\t.space\t%d\n", SIZE);				\
++  } while (0)
++
++/*
++ * OUTPUT AND GENERATION OF LABELS
++ */
++
++/* Output a label */
++#undef ASM_OUTPUT_LABEL
++#define ASM_OUTPUT_LABEL(STREAM,NAME)	\
++do {					\
++  assemble_name (STREAM,NAME);		\
++  fputs (":\n", STREAM);		\
++} while (0)
++
++/* Output a global label */
++#undef ASM_GLOBALIZE_LABEL
++#define ASM_GLOBALIZE_LABEL(STREAM,NAME)  \
++  (fprintf (STREAM, "\t.global\t"),	  \
++   assemble_name (STREAM, NAME),	  \
++   fputc ('\n',STREAM))                   
++
++/* Generate an internal label */
++#undef ASM_GENERATE_INTERNAL_LABEL
++#define ASM_GENERATE_INTERNAL_LABEL(STRING, PREFIX, NUM)  \
++  sprintf (STRING, "*%s%s%u", LOCAL_LABEL_PREFIX, PREFIX, (unsigned int)(NUM))
++
++/* Format an internal private name */
++#undef ASM_FORMAT_PRIVATE_NAME
++#define ASM_FORMAT_PRIVATE_NAME(OUTVAR,NAME,NUMBER)  \
++  ((OUTVAR) = (char *) alloca (strlen (NAME) + 10),  \
++   sprintf ((OUTVAR), "%s.%d", (NAME), (NUMBER)))
++
++/*
++ * MACROS CONTROLLING INITIALIZATION ROUTINES
++ */
++
++#undef INT_ASM_OP
++#define INT_ASM_OP ".word"
++
++/* Output an element in the table of global constructors.  */
++#undef ASM_OUTPUT_CONSTRUCTOR
++#define ASM_OUTPUT_CONSTRUCTOR(STREAM,NAME) \
++do {                                            \
++  ctors_section ();                             \
++  fprintf (STREAM, "\t%s\t ", INT_ASM_OP);      \
++  assemble_name (STREAM, NAME);                 \
++  fprintf (STREAM, "\n");                       \
++} while (0)
++
++/* Output an element in the table of global destructors.  */
++#undef ASM_OUTPUT_DESTRUCTOR
++#define ASM_OUTPUT_DESTRUCTOR(STREAM,NAME) \
++do {                                            \
++  dtors_section ();                             \
++  fprintf (STREAM, "\t%s\t ", INT_ASM_OP);      \
++  assemble_name (STREAM, NAME);                 \
++  fprintf (STREAM, "\n");                       \
++} while (0)
++
++/*
++ * OUTPUT OF ASSEMBLER INSTRUCTIONS
++ */
++
++/* Names of the machine registers */
++#undef REGISTER_NAMES
++#define REGISTER_NAMES  			   \
++{				                   \
++  "r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7",  \
++  "r8", "r9", "sl", "fp", "ip", "sp", "lr", "pc",  \
++  "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7",  \
++  "cc", "sfp", "afp"				   \
++}
++
++/* Additional names */
++#undef ADDITIONAL_REGISTER_NAMES
++#define ADDITIONAL_REGISTER_NAMES		\
++{						\
++  {"a1", 0},					\
++  {"a2", 1},					\
++  {"a3", 2},					\
++  {"a4", 3},					\
++  {"v1", 4},					\
++  {"v2", 5},					\
++  {"v3", 6},					\
++  {"v4", 7},					\
++  {"v5", 8},					\
++  {"v6", 9},					\
++  {"rfp", 9}, /* Gcc used to call it this */	\
++  {"sb", 9},					\
++  {"v7", 10},					\
++  {"r10", 10},	/* sl */			\
++  {"r11", 11},	/* fp */			\
++  {"r12", 12},	/* ip */			\
++  {"r13", 13},	/* sp */			\
++  {"r14", 14},	/* lr */			\
++  {"r15", 15}	/* pc */			\
++}
++
++/* Prefixes for registers and labels */
++#undef REGISTER_PREFIX
++#define REGISTER_PREFIX ""
++
++#undef USER_LABEL_PREFIX
++#define USER_LABEL_PREFIX "_"
++
++#undef LOCAL_LABEL_PREFIX
++#define LOCAL_LABEL_PREFIX ""
++
++/*
++ * OUTPUT OF DISPATCH TABLES
++ */
++
++/* Generate pseudo assembler for a difference between two labels */
++#undef ASM_OUTPUT_ADDR_DIFF_ELT
++#define ASM_OUTPUT_ADDR_DIFF_ELT(STREAM,BODY,VALUE,REL)  \
++   fprintf (STREAM, "\tb\t%sL%d\n", LOCAL_LABEL_PREFIX, (VALUE))
++
++/* Generate pseudo assembler for a reference to a label */
++#undef ASM_OUTPUT_ADDR_VEC_ELT
++#define ASM_OUTPUT_ADDR_VEC_ELT(STREAM,VALUE)  \
++   fprintf (STREAM, "\t.word\t%sL%d\n", LOCAL_LABEL_PREFIX, VALUE)
++
++/*
++ * ASSEMBLER COMMANDS FOR ALIGNMENT
++ */
++
++/* Output a gap.  In fact we fill it with nulls.  */
++#define ASM_OUTPUT_SKIP(STREAM, NBYTES) 	\
++   fprintf (STREAM, "\t.space\t%d\n", NBYTES)
++
++/* Align output to a power of two.  Horrible /bin/as.  */
++#undef ASM_OUTPUT_ALIGN  
++#define ASM_OUTPUT_ALIGN(STREAM, POWER)  \
++  do                                                           \
++    {                                                          \
++      register int amount = 1 << (POWER);                      \
++                                                               \
++      if (amount == 2)                                         \
++	fprintf (STREAM, "\t.even\n");                         \
++      else if (amount != 1)                                    \
++	fprintf (STREAM, "\t.align\t%d\n", amount - 4);        \
++    }							       \
++  while (0)
++
++/*
++ * MACROS AFFECTING ALL DEBUGGING FORMATS
++ */
++
++/* Returns the register number */
++#define DBX_REGISTER_NUMBER(REGNO) REGNO
++
++/*
++ * SPECIFIC OPTIONS FOR DBX OUTPUT
++ */
++
++/* Enable -g option */
++#undef DBX_DEBUGGING_INFO
++#define DBX_DEBUGGING_INFO 
++
++/*
++ * MISCELLANOUS 
++ */
++
++/* The atexit function is supported. */
++#undef HAVE_ATEXIT
++#define HAVE_ATEXIT
++
++/* The following are required for exception handling. We do not use the
++ * GCC built-in setjmp but our own EPOC version. The setjmp buffer size
++ * is equal to [16 * sizeof(unsigned long)], see also the setjmp.h of the
++ * Symbian ER5 EPOC SDK distribution. */
++
++#define DONT_USE_BUILTIN_SETJMP
++#define JMP_BUF_SIZE 64
++
++/* The ARM development system defines __main.  */
++#define NAME__MAIN "__gccmain"
++#define SYMBOL__MAIN __gccmain
++
++/*
++ * FUNCTIONS ACCOMPANYING THE MACROS
++ */
++
++#undef  RDATA_SECTION_ASM_OP
++#define RDATA_SECTION_ASM_OP    "\t.section .rdata"
++#undef  CTORS_SECTION_ASM_OP
++#define CTORS_SECTION_ASM_OP    "\t.section .ctors,\"x\""
++#undef  DTORS_SECTION_ASM_OP
++#define DTORS_SECTION_ASM_OP    "\t.section .dtors,\"x\""
++
++#define RDATA_SECTION_FUNCTION \
++void                                                                    \
++rdata_section ()                                                        \
++{                                                                       \
++  if (in_section != in_rdata)                                           \
++    {                                                                   \
++      fprintf (asm_out_file, "%s\n", RDATA_SECTION_ASM_OP);             \
++      in_section = in_rdata;                                            \
++    }                                                                   \
++}
++
++#define CTORS_SECTION_FUNCTION \
++void                                                                    \
++ctors_section ()                                                        \
++{                                                                       \
++  if (in_section != in_ctors)                                           \
++    {                                                                   \
++      fprintf (asm_out_file, "%s\n", CTORS_SECTION_ASM_OP);             \
++      in_section = in_ctors;                                            \
++    }                                                                   \
++}
++
++#define DTORS_SECTION_FUNCTION \
++void                                                                    \
++dtors_section ()                                                        \
++{                                                                       \
++  if (in_section != in_dtors)                                           \
++    {                                                                   \
++      fprintf (asm_out_file, "%s\n", DTORS_SECTION_ASM_OP);             \
++      in_section = in_dtors;                                            \
++    }                                                                   \
++}
++
++#endif /* __EPOC_H__ */
+--- orig/gcc-2.95.3/gcc/config/arm/pe.c	2004-05-07 08:49:39.885972900 +0200
++++ patched/gcc-2.95.3/gcc/config/arm/pe.c	2004-05-07 08:49:39.885972900 +0200
+@@ -0,0 +1,512 @@
++/* Routines for GCC for ARM/pe.
++   Copyright (C) 1995, 1996, 2000, 2001 Free Software Foundation, Inc.
++   Contributed by Doug Evans (dje@cygnus.com).
++
++This file is part of GNU CC.
++
++GNU CC is free software; you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation; either version 2, or (at your option)
++any later version.
++
++GNU CC is distributed in the hope that it will be useful,
++but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++GNU General Public License for more details.
++
++You should have received a copy of the GNU General Public License
++along with GNU CC; see the file COPYING.  If not, write to
++the Free Software Foundation, 59 Temple Place - Suite 330,
++Boston, MA 02111-1307, USA.  */
++
++#include "config.h"
++#include "system.h"
++#include "rtl.h"
++#include "output.h"
++#include "flags.h"
++#include "tree.h"
++#include "expr.h"
++#include "toplev.h"
++
++extern int current_function_anonymous_args;
++
++/* Return the type that we should use to determine if DECL is
++   imported or exported.  */
++
++static tree
++associated_type (decl)
++     tree decl;
++{
++  tree t = NULL_TREE;
++
++  /* In the C++ frontend, DECL_CONTEXT for a method doesn't actually refer
++     to the containing class.  So we look at the 'this' arg.  */
++  if (TREE_CODE (TREE_TYPE (decl)) == METHOD_TYPE)
++    {
++      /* Artificial methods are not affected by the import/export status of
++	 their class unless they are virtual.  */
++      if (! DECL_ARTIFICIAL (decl) || DECL_VINDEX (decl))
++	t = TREE_TYPE (TREE_VALUE (TYPE_ARG_TYPES (TREE_TYPE (decl))));
++    }
++  else if (DECL_CONTEXT (decl)
++	   && TREE_CODE_CLASS (TREE_CODE (DECL_CONTEXT (decl))) == 't')
++    t = DECL_CONTEXT (decl);
++
++  return t;
++}
++
++/* Return non-zero if DECL is a dllexport'd object.  */
++
++tree current_class_type; /* FIXME */
++
++int
++arm_pe_dllexport_p (decl)
++     tree decl;
++{
++  tree exp;
++  tree context;
++
++  if (TREE_CODE (decl) != VAR_DECL
++      && TREE_CODE (decl) != FUNCTION_DECL)
++    return 0;
++  exp = lookup_attribute ("dllexport", DECL_MACHINE_ATTRIBUTES (decl));
++  if (exp)
++    return 1;
++
++  /* Class members get the dllexport status of their class.  */
++  context = associated_type (decl);
++  if (context)
++    {
++      exp = lookup_attribute ("dllexport",
++			      TYPE_ATTRIBUTES (context));
++      if (exp)
++        return 1;
++
++      exp = lookup_attribute ("dllexport",
++			      TREE_TYPE (context));
++      if (exp)
++        return 1;
++    }
++
++  return 0;
++}
++
++/* Return non-zero if DECL is a dllimport'd object.  */
++
++int
++arm_pe_dllimport_p (decl)
++     tree decl;
++{
++  tree imp;
++  tree context;
++
++  if (TREE_CODE (decl) == FUNCTION_DECL
++      && TARGET_NOP_FUN_DLLIMPORT)
++    return 0;
++
++  if (TREE_CODE (decl) != VAR_DECL
++      && TREE_CODE (decl) != FUNCTION_DECL)
++    return 0;
++
++  /* We ignore the attribute for inline functions. */
++  if (TREE_CODE (decl) == FUNCTION_DECL 
++      && DECL_INITIAL (decl) 
++      && DECL_INLINE (decl) 
++      && TREE_CODE (TREE_TYPE (decl)) != METHOD_TYPE)
++    {
++      return 0;
++    }
++  
++  /* Also turn off importing C++ virtual methods to able to create 
++     vtables using thunks. 
++     
++     FIXME: However, since there is no way to tell if the type is 
++     really virtual at this point (the declaration of the method in 
++     a derived class may not have the virtual keyword), we just turn 
++     off all methods at the expense of slight performance penalty.  */
++  if (TREE_CODE (TREE_TYPE (decl)) == METHOD_TYPE)
++    {
++      return 0;
++    }
++
++  /* Likewise for vtables. */
++  if (TREE_CODE (decl) == VAR_DECL && DECL_VIRTUAL_P (decl))
++    {
++      return 0;
++    }
++
++  imp = lookup_attribute ("dllimport", DECL_MACHINE_ATTRIBUTES (decl));
++  if (imp)
++    return 1;
++
++  /* Class members get the dllimport status of their class.  */
++  context = associated_type (decl);
++  if (context)
++    {
++      /* Don't use context to mark initialised variables as dllimport */
++      if (TREE_CODE (decl) == VAR_DECL
++	  && (DECL_INITIAL (decl)
++	  && ! TYPE_NEEDS_CONSTRUCTING (TREE_TYPE (decl))))
++        return 0;
++
++      imp = lookup_attribute ("dllimport",
++			      TYPE_ATTRIBUTES (context));
++      if (imp)
++        return 1;
++
++      imp = lookup_attribute ("dllimport",
++			      TREE_TYPE (context));
++      if (imp)
++        return 1;
++    }
++  return 0;
++}
++
++/* Return non-zero if SYMBOL is marked as being dllexport'd.  */
++
++int
++arm_pe_dllexport_name_p (symbol)
++     const char * symbol;
++{
++  return symbol[0] == ARM_PE_FLAG_CHAR && symbol[1] == 'e' && symbol[2] == '.';
++}
++
++/* Return non-zero if SYMBOL is marked as being dllimport'd.  */
++
++int
++arm_pe_dllimport_name_p (symbol)
++     const char * symbol;
++{
++  return symbol[0] == ARM_PE_FLAG_CHAR && symbol[1] == 'i' && symbol[2] == '.';
++}
++
++/* Mark a DECL as being dllexport'd.
++   Note that we override the previous setting (eg: dllimport).  */
++
++void
++arm_pe_mark_dllexport (decl)
++     tree decl;
++{
++  const char * oldname;
++  char * newname;
++  rtx rtlname;
++  tree idp;
++
++  rtlname = XEXP (DECL_RTL (decl), 0);
++  if (GET_CODE (rtlname) == SYMBOL_REF)
++    oldname = XSTR (rtlname, 0);
++  else if (GET_CODE (rtlname) == MEM
++	   && GET_CODE (XEXP (rtlname, 0)) == SYMBOL_REF)
++    oldname = XSTR (XEXP (rtlname, 0), 0);
++  else
++    abort ();
++  if (arm_pe_dllimport_name_p (oldname))
++    {
++      /* dllexport wins when dll linkage spac is inconsistent */
++      warning_with_decl (decl,
++        "inconsistent dll linkage for `%s'. dllexport assumed.");
++      oldname += 9;
++      DECL_NON_ADDR_CONST_P(decl) = 0;
++    }
++  else if (arm_pe_dllimport_p (decl))
++    {
++      /* The decl still has the dllimport attribute, but subsequently
++         been marked dllexport, and of course dllexport wins as usual. */
++      warning_with_decl (decl,
++	    "inconsistent dll linkage for `%s'. dllexport assumed.");
++    }
++  else if (arm_pe_dllexport_name_p (oldname))
++    return; /* already done */
++
++  /* Exported symbols cannot be static.  */
++  if ((TREE_CODE (decl) == VAR_DECL || TREE_CODE (decl) == FUNCTION_DECL)
++      && ! DECL_EXTERNAL (decl) && ! TREE_PUBLIC (decl))
++    {
++      error_with_decl (decl, "static symbol `%s' is marked dllexport");
++      return;
++    }
++
++  newname = alloca (strlen (oldname) + 4);
++  sprintf (newname, "%ce.%s", ARM_PE_FLAG_CHAR, oldname);
++
++  /* We pass newname through get_identifier to ensure it has a unique
++     address.  RTL processing can sometimes peek inside the symbol ref
++     and compare the string's addresses to see if two symbols are
++     identical.  */
++  /* ??? At least I think that's why we do this.  */
++  idp = get_identifier (newname);
++
++  XEXP (DECL_RTL (decl), 0) =
++    gen_rtx (SYMBOL_REF, Pmode, IDENTIFIER_POINTER (idp));
++}
++
++/* Unmark a DECL previously marked as being dllimport'd.  */
++
++static void
++arm_pe_unmark_dllimport (decl)
++     tree decl;
++{
++  char *oldname = XSTR (XEXP (XEXP (DECL_RTL (decl), 0), 0), 0);
++  tree idp = get_identifier (oldname + 9);
++  rtx newrtl = gen_rtx (SYMBOL_REF, Pmode, IDENTIFIER_POINTER (idp));
++
++  XEXP (DECL_RTL (decl), 0) = newrtl;
++  DECL_NON_ADDR_CONST_P (decl) = 0;
++}
++
++/* Mark a DECL as being dllimport'd.  */
++
++void
++arm_pe_mark_dllimport (decl)
++     tree decl;
++{
++  const char * oldname;
++  char * newname;
++  tree idp;
++  rtx rtlname, newrtl;
++
++  rtlname = XEXP (DECL_RTL (decl), 0);
++  
++  if (GET_CODE (rtlname) == SYMBOL_REF)
++    oldname = XSTR (rtlname, 0);
++  else if (GET_CODE (rtlname) == MEM
++	   && GET_CODE (XEXP (rtlname, 0)) == SYMBOL_REF)
++    oldname = XSTR (XEXP (rtlname, 0), 0);
++  else
++    abort ();
++  
++  if (arm_pe_dllexport_name_p (oldname))
++    {
++        /* dllexport has won over dllimport by overriding rules */
++        return;
++    }
++  else if (arm_pe_dllimport_name_p (oldname))
++    {
++      /* Method definitions get turned into dllexport instead (that's an 
++         MSVC rule, sorry).  */
++      if (TREE_CODE (TREE_TYPE (decl)) == METHOD_TYPE
++	  && DECL_INITIAL (decl) && ! DECL_INLINE (decl))
++        {
++          arm_pe_mark_dllexport (decl);
++          return;
++        }
++      
++      /* Likewise for C++ static data members. */
++      if (TREE_CODE (decl) == VAR_DECL 
++          && TREE_STATIC (decl) && TREE_PUBLIC (decl))
++        {
++          arm_pe_mark_dllexport (decl);
++          return;
++        }
++
++      /* And for C++ static methods. */
++      if (TREE_CODE (decl) == FUNCTION_DECL 
++      && associated_type (decl)
++      && DECL_INITIAL (decl) && ! DECL_INLINE (decl))
++        {
++          arm_pe_mark_dllexport (decl);
++          return;
++        }
++
++      /* Cannot define an imported function, unless it's inline.  */
++      if (TREE_CODE (decl) == FUNCTION_DECL 
++      && DECL_INITIAL (decl) && ! DECL_INLINE (decl))
++        {
++          error_with_decl 
++          (decl, "function `%s' definition is marked dllimport");
++          arm_pe_unmark_dllimport (decl);
++          return;
++        }
++
++      /* Already done, but force correct linkage since the redeclaration 
++         might have omitted explicit extern.  Sigh.  */
++      if (TREE_CODE (decl) == VAR_DECL)
++        {
++          DECL_EXTERNAL (decl) = 1;
++          TREE_PUBLIC (decl) = 1;
++        }
++      return;
++    }
++        
++  /* Imported variables can't be initialized. Note that C++ classes
++     are marked initial, so we need to check.  */
++  if (TREE_CODE (decl) == VAR_DECL
++      && !DECL_VIRTUAL_P (decl)
++      && (DECL_INITIAL (decl)
++          && ! TYPE_NEEDS_CONSTRUCTING (TREE_TYPE (decl))))
++    {
++      error_with_decl (decl, "initialized variable `%s' is marked dllimport");
++      return;
++    }
++
++  /* Nor can they be static, unless it's static method.  */
++  if (((TREE_CODE (decl) == FUNCTION_DECL 
++        && TREE_CODE (TREE_TYPE (decl)) != METHOD_TYPE)
++       || TREE_CODE (decl) == VAR_DECL)
++      && ! DECL_EXTERNAL (decl) && ! TREE_PUBLIC (decl))
++    {
++      error_with_decl (decl, "static symbol `%s' is marked dllimport");
++      return;
++    }
++
++  /* Nor can you define an imported function. */
++  if ((TREE_CODE (decl) == FUNCTION_DECL 
++       && TREE_CODE (TREE_TYPE (decl)) != METHOD_TYPE)
++      && DECL_INITIAL (decl) && ! DECL_INLINE (decl))
++    {
++      error_with_decl (decl, "function `%s' definition is marked dllimport");
++      return;
++    }
++  
++  /* `extern' needn't be specified with dllimport.
++     Specify `extern' now and hope for the best.  Sigh.  */
++  if (TREE_CODE (decl) == VAR_DECL)
++    {
++      DECL_EXTERNAL (decl) = 1;
++      TREE_PUBLIC (decl) = 1;
++    }
++  
++  newname = alloca (strlen (oldname) + 11);
++  sprintf (newname, "%ci.__imp_%s", ARM_PE_FLAG_CHAR, oldname);
++
++  /* We pass newname through get_identifier to ensure it has a unique
++     address.  RTL processing can sometimes peek inside the symbol ref
++     and compare the string's addresses to see if two symbols are
++     identical.  */
++  idp = get_identifier (newname);
++
++  newrtl = gen_rtx (MEM, Pmode,
++		    gen_rtx (SYMBOL_REF, Pmode,
++			     IDENTIFIER_POINTER (idp)));
++  XEXP (DECL_RTL (decl), 0) = newrtl;
++
++  /* Can't treat a pointer to this as a constant address */
++  DECL_NON_ADDR_CONST_P (decl) = 1;
++}
++
++/* Cover function to implement ENCODE_SECTION_INFO.  */
++
++void
++arm_pe_encode_section_info (decl)
++     tree decl;
++{
++  /* This bit is copied from arm.h.  */
++  if (optimize > 0 && TREE_CONSTANT (decl)
++      && (!flag_writable_strings || TREE_CODE (decl) != STRING_CST))
++    {
++      rtx rtl = (TREE_CODE_CLASS (TREE_CODE (decl)) != 'd'
++                 ? TREE_CST_RTL (decl) : DECL_RTL (decl));
++      SYMBOL_REF_FLAG (XEXP (rtl, 0)) = 1;
++    }
++
++  /* Mark the decl so we can tell from the rtl whether the object is
++     dllexport'd or dllimport'd.  */
++  if (arm_pe_dllexport_p (decl))
++    arm_pe_mark_dllexport (decl);
++  else if (arm_pe_dllimport_p (decl))
++    arm_pe_mark_dllimport (decl);
++  /* It might be that DECL has already been marked as dllimport, but a
++     subsequent definition nullified that.  The attribute is gone but
++     DECL_RTL still has @i.__imp_foo.  We need to remove that.  */
++  else if ((TREE_CODE (decl) == FUNCTION_DECL
++	    || TREE_CODE (decl) == VAR_DECL)
++	   && DECL_RTL (decl) != NULL_RTX
++	   && GET_CODE (DECL_RTL (decl)) == MEM
++	   && GET_CODE (XEXP (DECL_RTL (decl), 0)) == MEM
++	   && GET_CODE (XEXP (XEXP (DECL_RTL (decl), 0), 0)) == SYMBOL_REF
++	   && arm_pe_dllimport_name_p (XSTR (XEXP (XEXP (DECL_RTL (decl), 0), 0), 0)))
++    {
++      arm_pe_unmark_dllimport (decl);
++      /* We previously set TREE_PUBLIC and DECL_EXTERNAL.
++	     We leave these alone for now.  */
++    }
++}
++
++/* Cover function for UNIQUE_SECTION.  */
++
++void
++arm_pe_unique_section (decl, reloc)
++     tree decl;
++     int reloc;
++{
++  int len;
++  const char * name;
++  char * string;
++  const char * prefix;
++
++  name = IDENTIFIER_POINTER (DECL_ASSEMBLER_NAME (decl));
++  /* Strip off any encoding in fnname.  */
++  STRIP_NAME_ENCODING (name, name);
++
++  /* The object is put in, for example, section .text$foo.
++     The linker will then ultimately place them in .text
++     (everything from the $ on is stripped).  */
++  if (TREE_CODE (decl) == FUNCTION_DECL)
++    prefix = ".text$";
++  else if (DECL_READONLY_SECTION (decl, reloc))
++    prefix = ".rdata$";
++  else if (TREE_CODE (decl) == VAR_DECL && DECL_VIRTUAL_P (decl))
++    prefix = ".text$";
++  else
++    prefix = ".data$";
++  len = strlen (name) + strlen (prefix);
++  string = alloca (len + 1);
++  sprintf (string, "%s%s", prefix, name);
++  DECL_SECTION_NAME (decl) = build_string (len, string);
++}
++
++static int
++arm_pe_get_strip_length(char c)
++{
++  switch (c)
++    {
++      ARM_NAME_ENCODING_LENGTHS      
++      default: return 0;
++    }
++}
++
++const char*
++arm_pe_strip_name_encoding(const char* name)
++{
++  int skip;
++
++  while ((skip = arm_pe_get_strip_length(*name)))
++    name += skip;
++    
++  return name;
++}
++
++extern int arm_valid_machine_decl_attribute(tree decl, tree attr, tree args);
++
++int
++arm_pe_valid_machine_decl_attribute_p (decl, attr, args)
++    tree decl;
++    tree attr;
++    tree args;
++{
++  if (args != NULL_TREE)
++    return 0;
++  if (is_attribute_p ("dllimport", attr))
++    return 1;
++  if (is_attribute_p ("dllexport", attr))
++    return 1;
++  return arm_valid_machine_decl_attribute(decl, attr, args);
++}
++
++int
++arm_pe_valid_type_decl_attribute_p (type, attr, args)
++    tree type;
++    tree attr;
++    tree args;
++{
++  if (args == NULL_TREE 
++     && (TREE_CODE(type) == RECORD_TYPE || TREE_CODE(type) == UNION_TYPE))
++    {
++      if (is_attribute_p ("dllimport", attr))
++        return 1;
++      if (is_attribute_p ("dllexport", attr))
++        return 1;
++    }
++  return 0;
++}
++
+--- orig/gcc-2.95.3/gcc/config/arm/pe.h	2004-05-07 08:49:39.906001700 +0200
++++ patched/gcc-2.95.3/gcc/config/arm/pe.h	2004-05-07 08:49:39.906001700 +0200
+@@ -0,0 +1,261 @@
++/* Definitions of target machine for GNU compiler, for ARM with PE obj format.
++   Copyright (C) 1995, 1996, 1999, 2000 Free Software Foundation, Inc.
++   Contributed by Doug Evans (dje@cygnus.com).
++
++   Changed for EPOC by Stefan Sinnige (epoc@sinnige.cjb.net)
++   
++   This file is part of GNU CC.
++ 
++   GNU CC is free software; you can redistribute it and/or modify
++   it under the terms of the GNU General Public License as published by
++   the Free Software Foundation; either version 2, or (at your option)
++   any later version.
++
++   GNU CC is distributed in the hope that it will be useful,
++   but WITHOUT ANY WARRANTY; without even the implied warranty of
++   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++   GNU General Public License for more details.
++
++   You should have received a copy of the GNU General Public License
++   along with GNU CC; see the file COPYING.  If not, write to
++   the Free Software Foundation, 59 Temple Place - Suite 330,
++   Boston, MA 02111-1307, USA.  */
++
++/* Enable PE specific code.  */
++#define ARM_PE		1
++
++#define ARM_PE_FLAG_CHAR '@'
++
++#define SHORT_CALL_FLAG_CHAR	'^'
++#define LONG_CALL_FLAG_CHAR	'#'
++#define ARM_NAME_ENCODING_LENGTHS		\
++  case ARM_PE_FLAG_CHAR: return 3;  \
++  case SHORT_CALL_FLAG_CHAR: return 1;		\
++  case LONG_CALL_FLAG_CHAR:  return 1;		\
++  case '*':  return 1;				\
++
++#undef  USER_LABEL_PREFIX
++#define USER_LABEL_PREFIX "_"
++
++
++/* Run-time Target Specification.  */
++#undef  TARGET_VERSION
++#define TARGET_VERSION fputs (" (ARM/EPOC)", stderr)
++
++
++/* Support the __declspec keyword by turning them into attributes.
++   We currently only support: naked, dllimport, and dllexport.
++   Note that the current way we do this may result in a collision with
++   predefined attributes later on.  This can be solved by using one attribute,
++   say __declspec__, and passing args to it.  The problem with that approach
++   is that args are not accumulated: each new appearance would clobber any
++   existing args.  */
++#undef  SUBTARGET_CPP_SPEC
++#define SUBTARGET_CPP_SPEC "-D__pe__ -D__declspec(x)=__attribute__((x))"
++
++#undef VALID_MACHINE_DECL_ATTRIBUTE
++#define VALID_MACHINE_DECL_ATTRIBUTE(DECL,ATTRIBUTES,IDENTIFIER,ARGS) \
++  arm_pe_valid_machine_decl_attribute_p(DECL, IDENTIFIER, ARGS)
++
++#undef VALID_TYPE_DECL_ATTRIBUTE
++#define VALID_TYPE_DECL_ATTRIBUTE(TYPE,ATTRIBUTES,IDENTIFIER,ARGS) \
++  arm_pe_valid_type_decl_attribute_p(TYPE, IDENTIFIER, ARGS)
++
++/* Experimental addition for pr 7885.
++   Ignore dllimport for functions.  */
++#define TARGET_FLAG_NOP_FUN	(1 << 24)
++
++#undef  TARGET_NOP_FUN_DLLIMPORT
++#define TARGET_NOP_FUN_DLLIMPORT (target_flags & TARGET_FLAG_NOP_FUN)
++
++#undef  SUBTARGET_SWITCHES
++#define SUBTARGET_SWITCHES					\
++{ "nop-fun-dllimport",		  TARGET_FLAG_NOP_FUN,		\
++  N_("Ignore dllimport attribute for functions") },		\
++{ "no-nop-fun-dllimport",	- TARGET_FLAG_NOP_FUN, "" },
++
++#undef  TARGET_DEFAULT
++#define TARGET_DEFAULT	(ARM_FLAG_SOFT_FLOAT | TARGET_FLAG_NOP_FUN)
++
++
++#undef  WCHAR_TYPE
++#define WCHAR_TYPE 	"short unsigned int"
++#undef  WCHAR_TYPE_SIZE
++#define WCHAR_TYPE_SIZE 16
++
++/* Same as arm.h except r10 is call-saved, not fixed.  */
++#undef  FIXED_REGISTERS
++#define FIXED_REGISTERS \
++{			\
++  0,0,0,0,0,0,0,0,	\
++  0,0,0,1,0,1,0,1,	\
++  0,0,0,0,0,0,0,0,	\
++  1,1,1			\
++}
++
++/* Same as arm.h except r10 is call-saved, not fixed.  */
++#undef  CALL_USED_REGISTERS
++#define CALL_USED_REGISTERS \
++{			\
++  1,1,1,1,0,0,0,0,	\
++  0,0,0,1,1,1,1,1,	\
++  1,1,1,1,0,0,0,0,	\
++  1,1,1			\
++}
++
++/* In addition to the stuff done in arm.h, we must mark dll symbols specially.
++   Definitions of dllexport'd objects install some info in the .drectve
++   section.  References to dllimport'd objects are fetched indirectly via
++   __imp_.  If both are declared, dllexport overrides.
++   This is also needed to implement one-only vtables: they go into their own
++   section and we need to set DECL_SECTION_NAME so we do that here.
++   Note that we can be called twice on the same decl.  */
++#undef  ENCODE_SECTION_INFO
++#define ENCODE_SECTION_INFO(DECL) \
++  arm_pe_encode_section_info (DECL)
++
++/* Used to implement dllexport overriding dllimport semantics.  It's also used
++   to handle vtables - the first pass won't do anything because
++   DECL_CONTEXT (DECL) will be 0 so arm_dll{ex,im}port_p will return 0.
++   It's also used to handle dllimport override semantics.  */
++#define REDO_SECTION_INFO_P(DECL) 1
++
++/* Define this macro if in some cases global symbols from one translation
++   unit may not be bound to undefined symbols in another translation unit
++   without user intervention.  For instance, under Microsoft Windows
++   symbols must be explicitly imported from shared libraries (DLLs).  */
++#define MULTIPLE_SYMBOL_SPACES
++
++#define UNIQUE_SECTION_P(DECL) DECL_ONE_ONLY (DECL)
++#define UNIQUE_SECTION(DECL, RELOC) arm_pe_unique_section (DECL, RELOC)
++
++#define SUPPORTS_ONE_ONLY 1
++
++/* Switch into a generic section.  */
++#undef TARGET_ASM_NAMED_SECTION
++#define TARGET_ASM_NAMED_SECTION  default_pe_asm_named_section
++
++/* This outputs a lot of .req's to define alias for various registers.
++   Let's try to avoid this.  */
++#undef  ASM_FILE_START
++#define ASM_FILE_START(STREAM)					\
++  do								\
++    {								\
++      fprintf (STREAM, "%s Generated by gcc %s for ARM/pe\n",\
++        ASM_COMMENT_START, version_string);					\
++      output_file_directive ((STREAM), main_input_filename);	\
++    }								\
++  while (0)
++
++/* Output a reference to a label.  */
++#undef  ASM_OUTPUT_LABELREF
++#define ASM_OUTPUT_LABELREF(STREAM, NAME)  \
++  asm_fprintf (STREAM, "%U%s", arm_pe_strip_name_encoding (NAME))
++
++/* Output a function definition label.  */
++#undef  ASM_DECLARE_FUNCTION_NAME
++#define ASM_DECLARE_FUNCTION_NAME(STREAM, NAME, DECL)   	\
++  do								\
++    {								\
++      if (arm_pe_dllexport_name_p (NAME))				\
++	{							\
++	  drectve_section ();					\
++	  fprintf (STREAM, "\t.ascii \" -export:%s\"\n",	\
++		   arm_pe_strip_name_encoding (NAME));		\
++	  function_section (DECL);				\
++	}							\
++      ASM_OUTPUT_LABEL (STREAM, NAME);				\
++    }								\
++  while (0)
++
++/* Output a common block.  */
++#undef  ASM_OUTPUT_COMMON
++#define ASM_OUTPUT_COMMON(STREAM, NAME, SIZE, ROUNDED)	\
++  do							\
++    {							\
++      if (arm_pe_dllexport_name_p (NAME))			\
++       {						\
++         drectve_section ();				\
++         fprintf ((STREAM), "\t.ascii \" -export:%s\"\n",\
++         arm_pe_strip_name_encoding (NAME));	\
++       }						\
++      if (! arm_pe_dllimport_name_p (NAME))		\
++       {						\
++         fprintf ((STREAM), "\t.comm\t"); 		\
++         assemble_name ((STREAM), (NAME));		\
++         fprintf ((STREAM), ", %d\t%s %d\n",	\
++         (ROUNDED), ASM_COMMENT_START, (SIZE));			\
++       }						\
++    }							\
++  while (0)
++
++/* Output the label for an initialized variable.  */
++#undef  ASM_DECLARE_OBJECT_NAME
++#define ASM_DECLARE_OBJECT_NAME(STREAM, NAME, DECL) 	\
++  do							\
++    {							\
++      if (arm_pe_dllexport_name_p (NAME))			\
++        {						\
++          enum in_section save_section = in_section;	\
++          drectve_section ();				\
++          fprintf (STREAM, "\t.ascii \" -export:%s\"\n",\
++            arm_pe_strip_name_encoding (NAME));	\
++          switch_to_section (save_section, (DECL));	\
++        }						\
++      ASM_OUTPUT_LABEL ((STREAM), (NAME));		\
++    }							\
++  while (0)
++
++/* Support the ctors/dtors and other sections.  */
++
++#define DRECTVE_SECTION_ASM_OP	"\t.section .drectve"
++
++/* A list of other sections which the compiler might be "in" at any
++   given time.  */
++
++#undef  SUBTARGET_EXTRA_SECTIONS
++#define SUBTARGET_EXTRA_SECTIONS in_drectve,
++
++/* A list of extra section function definitions.  */
++
++#undef  SUBTARGET_EXTRA_SECTION_FUNCTIONS
++#define SUBTARGET_EXTRA_SECTION_FUNCTIONS \
++  DRECTVE_SECTION_FUNCTION	\
++  SWITCH_TO_SECTION_FUNCTION
++
++#define DRECTVE_SECTION_FUNCTION \
++void									\
++drectve_section ()							\
++{									\
++  if (in_section != in_drectve)						\
++    {									\
++      fprintf (asm_out_file, "%s\n", DRECTVE_SECTION_ASM_OP);		\
++      in_section = in_drectve;						\
++    }									\
++}
++
++/* Switch to SECTION (an `enum in_section').
++
++   ??? This facility should be provided by GCC proper.
++   The problem is that we want to temporarily switch sections in
++   ASM_DECLARE_OBJECT_NAME and then switch back to the original section
++   afterwards.  */
++#define SWITCH_TO_SECTION_FUNCTION				\
++static void switch_to_section PARAMS ((enum in_section, tree)); \
++static void							\
++switch_to_section (section, decl)				\
++     enum in_section section;					\
++     tree decl;							\
++{								\
++  switch (section)						\
++    {								\
++      case in_text: text_section (); break;			\
++      case in_data: data_section (); break;			\
++      case in_named: named_section (decl, NULL, 0); break;	\
++      case in_rdata: rdata_section (); break;			\
++      case in_ctors: ctors_section (); break;			\
++      case in_dtors: dtors_section (); break;			\
++      case in_drectve: drectve_section (); break;		\
++      default: abort (); break;					\
++    }								\
++}
+--- orig/gcc-2.95.3/gcc/config/arm/t-pe	1998-12-16 22:01:53.000000000 +0100
++++ patched/gcc-2.95.3/gcc/config/arm/t-pe	2004-05-07 08:49:39.906001700 +0200
+@@ -24,8 +24,4 @@
+ pe.o: $(srcdir)/config/arm/pe.c
+ 	$(CC) -c $(ALL_CFLAGS) $(ALL_CPPFLAGS) $(INCLUDES) $(srcdir)/config/arm/pe.c
+ 
+-MULTILIB_OPTIONS = mhard-float
+-MULTILIB_DIRNAMES = fpu
+-
+-LIBGCC = stmp-multilib
+-INSTALL_LIBGCC = install-multilib
++TARGET_LIBGCC2_CFLAGS=-Dinhibit_libc -fno-leading-underscore -mshort-load-bytes -ffunction-sections -Wa,--no-warn
+--- orig/gcc-2.95.3/gcc/cp/exception.cc	2004-05-07 10:54:25.597957400 +0200
++++ patched/gcc-2.95.3/gcc/cp/exception.cc	2004-05-07 12:26:14.354175400 +0200
+@@ -36,46 +36,37 @@
+ /* Define terminate, unexpected, set_terminate, set_unexpected as
+    well as the default terminate func and default unexpected func.  */
+ 
+-extern std::terminate_handler __terminate_func __attribute__((__noreturn__));
++extern "C" void __terminate() __attribute__((__noreturn__));
++extern "C" void __unexpected() __attribute__((__noreturn__));
++extern "C" terminate_handler __set_terminate(terminate_handler func);
++extern "C" unexpected_handler __set_unexpected(unexpected_handler func);
++
+ using std::terminate;
+ 
+ void
+ std::terminate ()
+ {
+-  __terminate_func ();
+-}
+-
+-void
+-__default_unexpected ()
+-{
+-  terminate ();
++  __terminate ();
+ }
+ 
+-static std::unexpected_handler __unexpected_func __attribute__((__noreturn__))
+-  = __default_unexpected;
+-
+ std::terminate_handler
+ std::set_terminate (std::terminate_handler func)
+ {
+-  std::terminate_handler old = __terminate_func;
+-
+-  __terminate_func = func;
++  std::terminate_handler old = __set_terminate (func);
+   return old;
+ }
+ 
+ std::unexpected_handler
+ std::set_unexpected (std::unexpected_handler func)
+ {
+-  std::unexpected_handler old = __unexpected_func;
+-
+-  __unexpected_func = func;
++  std::unexpected_handler old = __set_unexpected (func);
+   return old;
+ }
+ 
+ void
+ std::unexpected ()
+ {
+-  __unexpected_func ();
++  __unexpected ();
+ }
+ 
+ /* C++-specific state about the current exception.
+--- orig/gcc-2.95.3/gcc/cp/new.cc	1998-12-16 22:15:44.000000000 +0100
++++ patched/gcc-2.95.3/gcc/cp/new.cc	2004-05-07 08:49:39.916016100 +0200
+@@ -30,13 +30,3 @@
+ 
+ const std::nothrow_t std::nothrow = { };
+ 
+-using std::new_handler;
+-new_handler __new_handler;
+-
+-new_handler
+-set_new_handler (new_handler handler)
+-{
+-  new_handler prev_handler = __new_handler;
+-  __new_handler = handler;
+-  return prev_handler;
+-}
+--- orig/gcc-2.95.3/gcc/cp/new1.cc	1998-12-16 22:15:45.000000000 +0100
++++ patched/gcc-2.95.3/gcc/cp/new1.cc	2004-05-07 08:49:39.926030500 +0200
+@@ -26,11 +26,9 @@
+ // the executable file might be covered by the GNU General Public License.
+ 
+ #include "new"
+-using std::new_handler;
+ using std::bad_alloc;
+ 
+ extern "C" void *malloc (size_t);
+-extern new_handler __new_handler;
+ 
+ #define WEAK(x) \
+   x __attribute__ ((weak)); \
+@@ -45,23 +43,6 @@
+   if (sz == 0)
+     sz = 1;
+   p = (void *) malloc (sz);
+-  while (p == 0)
+-    {
+-      new_handler handler = __new_handler;
+-      if (! handler)
+-	return 0;
+-      try
+-	{
+-	  handler ();
+-	}
+-      catch (bad_alloc &)
+-	{
+-	  return 0;
+-	}
+-
+-      p = (void *) malloc (sz);
+-    }
+-
+   return p;
+ }
+ #endif
+@@ -75,15 +56,8 @@
+   if (sz == 0)
+     sz = 1;
+   p = (void *) malloc (sz);
+-  while (p == 0)
+-    {
+-      new_handler handler = __new_handler;
+-      if (! handler)
++  if (p == 0)
+ 	throw bad_alloc ();
+-      handler ();
+-      p = (void *) malloc (sz);
+-    }
+-
+   return p;
+ }
+ #endif
+--- orig/gcc-2.95.3/gcc/cp/rtti.c	2000-04-20 07:13:25.000000000 +0200
++++ patched/gcc-2.95.3/gcc/cp/rtti.c	2004-05-07 08:49:39.946059300 +0200
+@@ -28,6 +28,7 @@
+ #include "output.h"
+ #include "assert.h"
+ #include "toplev.h"
++#include "rtti.h"
+ 
+ #ifndef INT_TYPE_SIZE
+ #define INT_TYPE_SIZE BITS_PER_WORD
+@@ -41,11 +42,6 @@
+ static tree get_tinfo_var PROTO((tree));
+ static tree ifnonnull PROTO((tree, tree));
+ static tree build_dynamic_cast_1 PROTO((tree, tree));
+-static void expand_si_desc PROTO((tree, tree));
+-static void expand_class_desc PROTO((tree, tree));
+-static void expand_attr_desc PROTO((tree, tree));
+-static void expand_ptr_desc PROTO((tree, tree));
+-static void expand_generic_desc PROTO((tree, tree, const char *));
+ static tree throw_bad_cast PROTO((void));
+ static tree throw_bad_typeid PROTO((void));
+ 
+@@ -310,59 +306,6 @@
+   return convert_from_reference (exp);
+ }
+ 
+-static tree
+-get_tinfo_var (type)
+-     tree type;
+-{
+-  tree tname = build_overload_with_type (get_identifier ("__ti"), type);
+-  tree tdecl, arrtype;
+-  int size;
+-
+-  if (IDENTIFIER_GLOBAL_VALUE (tname))
+-    return IDENTIFIER_GLOBAL_VALUE (tname);
+-    
+-  /* Figure out how much space we need to allocate for the type_info object.
+-     If our struct layout or the type_info classes are changed, this will
+-     need to be modified.  */
+-  if (TYPE_QUALS (type) != TYPE_UNQUALIFIED)
+-    size = 3 * POINTER_SIZE + INT_TYPE_SIZE;
+-  else if (TREE_CODE (type) == POINTER_TYPE
+-	   && ! (TREE_CODE (TREE_TYPE (type)) == OFFSET_TYPE
+-		 || TREE_CODE (TREE_TYPE (type)) == METHOD_TYPE))
+-    size = 3 * POINTER_SIZE;
+-  else if (IS_AGGR_TYPE (type))
+-    {
+-      if (CLASSTYPE_N_BASECLASSES (type) == 0)
+-	size = 2 * POINTER_SIZE;
+-      else if (! TYPE_USES_COMPLEX_INHERITANCE (type)
+-	       && (TREE_VIA_PUBLIC
+-		   (TREE_VEC_ELT (TYPE_BINFO_BASETYPES (type), 0))))
+-	size = 3 * POINTER_SIZE;
+-      else
+-	size = 3 * POINTER_SIZE + TYPE_PRECISION (sizetype);
+-    }
+-  else
+-    size = 2 * POINTER_SIZE;
+-
+-  push_obstacks (&permanent_obstack, &permanent_obstack);
+-
+-  /* The type for a character array of the appropriate size.  */
+-  arrtype = build_cplus_array_type
+-    (unsigned_char_type_node,
+-     build_index_type (size_int (size / BITS_PER_UNIT - 1)));
+-
+-  tdecl = build_decl (VAR_DECL, tname, arrtype);
+-  TREE_PUBLIC (tdecl) = 1;
+-  DECL_EXTERNAL (tdecl) = 1;
+-  DECL_ARTIFICIAL (tdecl) = 1;
+-  pushdecl_top_level (tdecl);
+-  cp_finish_decl (tdecl, NULL_TREE, NULL_TREE, 0, 0);
+-
+-  pop_obstacks ();
+-
+-  return tdecl;
+-}
+-
+ /* Returns the decl for a function which will return a type_info node for
+    TYPE.  This version does not mark the function used, for use in
+    set_rtti_entry; for the vtable case, we'll get marked in
+@@ -749,381 +692,474 @@
+ 
+ extern tree const_string_type_node;
+ 
+-/* Build an initializer for a __si_type_info node.  */
++static tree
++build_simple_type_info (tname, type)
++     tree tname;
++     tree type;
++{
++  const char* name;
++  tree tdecl, name_string;
++  static tree simple_type_info_node;
++
++  /* If the type if not yet defined, define it. This is similar to the
++   * struct __simple_type_info */
+ 
+-static void
+-expand_si_desc (tdecl, type)
+-     tree tdecl;
++  if (simple_type_info_node == NULL_TREE)
++    {
++      tree fields [2];
++
++      push_obstacks (&permanent_obstack, &permanent_obstack);
++      simple_type_info_node = make_lang_type (RECORD_TYPE);
++      fields [0] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          unsigned_char_type_node);
++      fields [1] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          ptr_type_node);
++      finish_builtin_type (simple_type_info_node, "__simple_type_info", 
++                           fields, 1, ptr_type_node);
++      pop_obstacks ();
++    }
++
++  /* Build the type name string */
++
++  name = build_overload_name (type, 1, 1);
++  name_string = combine_strings (build_string (strlen (name)+1, name));
++
++  /* Create type-info node constant variable */
++
++  push_obstacks (&permanent_obstack, &permanent_obstack);
++
++  tdecl = build_decl (VAR_DECL, tname, simple_type_info_node); 
++  DECL_INITIAL (tdecl) = build 
++      (CONSTRUCTOR, simple_type_info_node, NULL_TREE, tree_cons
++        (NULL_TREE, build_int_2(RTTI_SIMPLE,0), tree_cons
++          (NULL_TREE, decay_conversion(name_string), NULL_TREE)));
++  TREE_CONSTANT (DECL_INITIAL (tdecl)) = 1;
++  TREE_PUBLIC (tdecl) = 1;
++  TREE_STATIC (tdecl) = 1;
++  TREE_READONLY (tdecl) = 1;
++  DECL_EXTERNAL (tdecl) = 0;
++  DECL_ARTIFICIAL (tdecl) = 1;
++  DECL_ALIGN (tdecl) = TYPE_ALIGN (ptr_type_node);
++  DECL_ONE_ONLY (tdecl) = 1; 
++  UNIQUE_SECTION(tdecl, 0);
++  pushdecl_top_level (tdecl);
++  cp_finish_decl (tdecl, NULL_TREE, NULL_TREE, 0, 0);
++
++  pop_obstacks ();
++
++  return tdecl;
++}
++
++static tree
++build_function_type_info (tname, type)
++     tree tname;
+      tree type;
+ {
+-  tree t, elems, fn;
+-  const char *name = build_overload_name (type, 1, 1);
+-  tree name_string = combine_strings (build_string (strlen (name)+1, name));
+-
+-  type = BINFO_TYPE (TREE_VEC_ELT (TYPE_BINFO_BASETYPES (type), 0));
+-  expand_expr_stmt (get_typeid_1 (type));
+-  t = decay_conversion (get_tinfo_var (type));
+-  elems = tree_cons
+-    (NULL_TREE, decay_conversion (tdecl), tree_cons
+-     (NULL_TREE, decay_conversion (name_string), tree_cons
+-      (NULL_TREE, t, NULL_TREE)));
+-
+-  fn = get_identifier ("__rtti_si");
+-  if (IDENTIFIER_GLOBAL_VALUE (fn))
+-    fn = IDENTIFIER_GLOBAL_VALUE (fn);
+-  else
++  const char* name;
++  tree tdecl, name_string;
++  static tree function_type_info_node;
++
++  /* If the type if not yet defined, define it. This is similar to the
++   * struct __function_type_info */
++
++  if (function_type_info_node == NULL_TREE)
+     {
+-      tree tmp;
++      tree fields [2];
++
+       push_obstacks (&permanent_obstack, &permanent_obstack);
+-      tmp = tree_cons
+-	(NULL_TREE, ptr_type_node, tree_cons
+-	 (NULL_TREE, const_string_type_node, tree_cons
+-	  (NULL_TREE, build_pointer_type (type_info_type_node),
+-	   void_list_node)));
+-      tmp = build_function_type	(void_type_node, tmp);
+-  
+-      fn = build_lang_decl (FUNCTION_DECL, fn, tmp);
+-      DECL_EXTERNAL (fn) = 1;
+-      TREE_PUBLIC (fn) = 1;
+-      DECL_ARTIFICIAL (fn) = 1;
+-      pushdecl_top_level (fn);
+-      make_function_rtl (fn);
++      function_type_info_node = make_lang_type (RECORD_TYPE);
++      fields [0] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          unsigned_char_type_node);
++      fields [1] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          ptr_type_node);
++      finish_builtin_type (function_type_info_node, "__function_type_info", 
++                           fields, 1, ptr_type_node);
+       pop_obstacks ();
+     }
+ 
+-  mark_used (fn);
+-  fn = build_call (fn, TREE_TYPE (TREE_TYPE (fn)), elems);
+-  expand_expr_stmt (fn);
++  /* Build the type name string */
++
++  name = build_overload_name (type, 1, 1);
++  name_string = combine_strings (build_string (strlen (name)+1, name));
++
++  /* Create type-info node constant variable */
++
++  push_obstacks (&permanent_obstack, &permanent_obstack);
++
++  tdecl = build_decl (VAR_DECL, tname, function_type_info_node); 
++  DECL_INITIAL (tdecl) = build 
++      (CONSTRUCTOR, function_type_info_node, NULL_TREE, tree_cons
++        (NULL_TREE, build_int_2(RTTI_FUNCTION,0), tree_cons
++          (NULL_TREE, decay_conversion(name_string), NULL_TREE)));
++  TREE_CONSTANT (DECL_INITIAL (tdecl)) = 1;
++  TREE_PUBLIC (tdecl) = 1;
++  TREE_STATIC (tdecl) = 1;
++  TREE_READONLY (tdecl) = 1;
++  DECL_EXTERNAL (tdecl) = 0;
++  DECL_ARTIFICIAL (tdecl) = 1;
++  DECL_ALIGN (tdecl) = TYPE_ALIGN (ptr_type_node);
++  DECL_ONE_ONLY (tdecl) = 1; 
++  UNIQUE_SECTION(tdecl, 0);
++  pushdecl_top_level (tdecl);
++  cp_finish_decl (tdecl, NULL_TREE, NULL_TREE, 0, 0);
++
++  pop_obstacks ();
++
++  return tdecl;
+ }
+ 
+-/* Build an initializer for a __class_type_info node.  */
++static tree
++build_pointer_type_info (tname, type)
++     tree tname;
++     tree type;
++{
++  const char* name;
++  tree tdecl, name_string, base_fn;
++  static tree pointer_type_info_node;
++
++  /* If the type if not yet defined, define it. This is similar to the
++   * struct __pointer_type_info */
++
++  if (pointer_type_info_node == NULL_TREE)
++    {
++      tree fields [3];
++
++      push_obstacks (&permanent_obstack, &permanent_obstack);
++      pointer_type_info_node = make_lang_type (RECORD_TYPE);
++      fields [0] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          unsigned_char_type_node);
++      fields [1] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          ptr_type_node);
++      fields [2] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          ptr_type_node);
++      finish_builtin_type (pointer_type_info_node, "__pointer_type_info", 
++                           fields, 2, ptr_type_node);
++      pop_obstacks ();
++    }
++
++  /* Build the type name string */
++
++  name = build_overload_name (type, 1, 1);
++  name_string = combine_strings (build_string (strlen (name)+1, name));
++
++  /* Build the base-type function pointer */
++
++  base_fn = get_tinfo_fn (TREE_TYPE (type));
+ 
+-static void
+-expand_class_desc (tdecl, type)
+-     tree tdecl;
++  /* Create type-info node constant variable */
++
++  push_obstacks (&permanent_obstack, &permanent_obstack);
++
++  tdecl = build_decl (VAR_DECL, tname, pointer_type_info_node); 
++  DECL_INITIAL (tdecl) = build 
++      (CONSTRUCTOR, pointer_type_info_node, NULL_TREE, tree_cons
++        (NULL_TREE, build_int_2(RTTI_POINTER,0), tree_cons
++          (NULL_TREE, decay_conversion(name_string), tree_cons
++            (NULL_TREE, decay_conversion(base_fn), NULL_TREE))));
++  TREE_CONSTANT (DECL_INITIAL (tdecl)) = 1;
++  TREE_PUBLIC (tdecl) = 1;
++  TREE_STATIC (tdecl) = 1;
++  TREE_READONLY (tdecl) = 1;
++  DECL_EXTERNAL (tdecl) = 0;
++  DECL_ARTIFICIAL (tdecl) = 1;
++  DECL_ALIGN (tdecl) = TYPE_ALIGN (ptr_type_node);
++  DECL_ONE_ONLY (tdecl) = 1; 
++  UNIQUE_SECTION(tdecl, 0);
++  pushdecl_top_level (tdecl);
++  cp_finish_decl (tdecl, NULL_TREE, NULL_TREE, 0, 0);
++
++  pop_obstacks ();
++
++  return tdecl;
++}
++
++static tree
++build_attribute_type_info (tname, type)
++     tree tname;
+      tree type;
+ {
+-  tree name_string;
+-  tree fn, tmp;
+-  const char *name;
+-
+-  int i = CLASSTYPE_N_BASECLASSES (type);
+-  int base_cnt = 0;
+-  tree binfos = TYPE_BINFO_BASETYPES (type);
+-#if 0
+-  /* See code below that used these.  */
+-  tree vb = CLASSTYPE_VBASECLASSES (type);
+-  int n_base = i;
+-#endif
+-  tree base, elems, access, offset, isvir;
+-  tree elt, elts = NULL_TREE;
+-  static tree base_info_type_node;
++  const char* name;
++  tree tdecl, name_string, base_fn, attrval;
++  static tree attr_type_info_node;
++
++  /* If the type if not yet defined, define it. This is similar to the
++   * struct __attr_type_info */
+ 
+-  if (base_info_type_node == NULL_TREE)
++  if (attr_type_info_node == NULL_TREE)
+     {
+       tree fields [4];
+ 
+-      /* A reasonably close approximation of __class_type_info::base_info */
+-
+       push_obstacks (&permanent_obstack, &permanent_obstack);
+-      base_info_type_node = make_lang_type (RECORD_TYPE);
++      attr_type_info_node = make_lang_type (RECORD_TYPE);
++      fields [0] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          unsigned_char_type_node);
++      fields [1] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          ptr_type_node);
++      fields [2] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          ptr_type_node);
++      fields [3] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          unsigned_char_type_node);
++      finish_builtin_type (attr_type_info_node, "__attr_type_info", 
++                           fields, 3, ptr_type_node);
++      pop_obstacks ();
++    }
++
++  /* Build the type name string */
++
++  name = build_overload_name (type, 1, 1);
++  name_string = combine_strings (build_string (strlen (name)+1, name));
++
++  /* Build the base-type function pointer */
++
++  base_fn = get_tinfo_fn (TYPE_MAIN_VARIANT (type));
++
++  /* Build the attribute value */
++
++  attrval = build_int_2 (TYPE_QUALS (type), 0);
++
++  /* Create type-info node constant variable */
++
++  push_obstacks (&permanent_obstack, &permanent_obstack);
+ 
+-      /* Actually const __user_type_info * */
+-      fields [0] = build_lang_field_decl
+-	(FIELD_DECL, NULL_TREE,
+-	 build_pointer_type (build_qualified_type
+-			     (type_info_type_node,
+-			      TYPE_QUAL_CONST)));
+-      fields [1] = build_lang_field_decl
+-	(FIELD_DECL, NULL_TREE, unsigned_intSI_type_node);
+-      DECL_BIT_FIELD (fields[1]) = 1;
+-      DECL_FIELD_SIZE (fields[1]) = 29;
+-
+-      fields [2] = build_lang_field_decl
+-	(FIELD_DECL, NULL_TREE, boolean_type_node);
+-      DECL_BIT_FIELD (fields[2]) = 1;
+-      DECL_FIELD_SIZE (fields[2]) = 1;
+-
+-      /* Actually enum access */
+-      fields [3] = build_lang_field_decl
+-	(FIELD_DECL, NULL_TREE, integer_type_node);
+-      DECL_BIT_FIELD (fields[3]) = 1;
+-      DECL_FIELD_SIZE (fields[3]) = 2;
++  tdecl = build_decl (VAR_DECL, tname, attr_type_info_node); 
++  DECL_INITIAL (tdecl) = build 
++      (CONSTRUCTOR, attr_type_info_node, NULL_TREE, tree_cons
++        (NULL_TREE, build_int_2(RTTI_ATTRIBUTE,0), tree_cons
++          (NULL_TREE, decay_conversion(name_string), tree_cons
++            (NULL_TREE, decay_conversion(base_fn), tree_cons
++              (NULL_TREE, attrval, NULL_TREE)))));
++  TREE_CONSTANT (DECL_INITIAL (tdecl)) = 1;
++  TREE_PUBLIC (tdecl) = 1;
++  TREE_STATIC (tdecl) = 1;
++  TREE_READONLY (tdecl) = 1;
++  DECL_EXTERNAL (tdecl) = 0;
++  DECL_ARTIFICIAL (tdecl) = 1;
++  DECL_ALIGN (tdecl) = TYPE_ALIGN (ptr_type_node);
++  DECL_ONE_ONLY (tdecl) = 1; 
++  UNIQUE_SECTION(tdecl, 0);
++  pushdecl_top_level (tdecl);
++  cp_finish_decl (tdecl, NULL_TREE, NULL_TREE, 0, 0);
++
++  pop_obstacks ();
++
++  return tdecl;
++}
++
++static tree
++build_class_type_info (tname, type)
++     tree tname;
++     tree type;
++{
++  const char* name;
++  tree tdecl, name_string;
++  int nr_bases, i;
++  tree binfos, bases;
++  static tree class_type_info_node;
++  static tree base_class_type_info_node;
++
++  /* If the type if not yet defined, define it. This is similar to the struct
++   * __class_type_info. Also construct the __class_type_info::base_info
++   * type at the same time. */
++
++  if (class_type_info_node == NULL_TREE)
++    {
++      tree fields [4];
+ 
+-      finish_builtin_type (base_info_type_node, "__base_info", fields,
+-			   3, ptr_type_node);
++      push_obstacks (&permanent_obstack, &permanent_obstack);
++      class_type_info_node = make_lang_type (RECORD_TYPE);
++      fields [0] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          unsigned_char_type_node);
++      fields [1] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          ptr_type_node);
++      fields [2] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          sizetype);
++      fields [3] = build_lang_field_decl (FIELD_DECL, NULL_TREE, 
++                                          ptr_type_node);
++      finish_builtin_type (class_type_info_node, "__class_type_info", 
++                           fields, 3, ptr_type_node);
+       pop_obstacks ();
+-    }
+ 
+-  while (--i >= 0)
++      if (base_class_type_info_node == NULL_TREE)
++        {
++          tree fields [4];
++
++          push_obstacks (&permanent_obstack, &permanent_obstack);
++          base_class_type_info_node = make_lang_type (RECORD_TYPE);
++          fields [0] = build_lang_field_decl 
++            (FIELD_DECL, NULL_TREE, ptr_type_node);
++
++          fields [1] = build_lang_field_decl
++	    (FIELD_DECL, NULL_TREE, unsigned_intSI_type_node);
++          DECL_BIT_FIELD (fields[1]) = 1;
++          DECL_FIELD_SIZE (fields[1]) = 29;
++
++          fields [2] = build_lang_field_decl
++	    (FIELD_DECL, NULL_TREE, boolean_type_node);
++          DECL_BIT_FIELD (fields[2]) = 1;
++          DECL_FIELD_SIZE (fields[2]) = 1;
++    
++          /* Actually enum access */
++          fields [3] = build_lang_field_decl
++	    (FIELD_DECL, NULL_TREE, integer_type_node);
++          DECL_BIT_FIELD (fields[3]) = 1;
++          DECL_FIELD_SIZE (fields[3]) = 2;
++
++          finish_builtin_type (base_class_type_info_node, 
++	                       "__base_class_type_info", fields, 3, 
++			       ptr_type_node);
++          pop_obstacks ();
++        }
++    }
++
++  /* Step over all the firt level base classes and add construct the list
++   * of the base classes array. */
++
++  nr_bases = CLASSTYPE_N_BASECLASSES (type);
++  binfos = TYPE_BINFO_BASETYPES (type);
++  bases = NULL_TREE;
++  for (i = 0; i < nr_bases; ++i)
+     {
++      tree base, base_fn, offset, is_virtual, access;
+       tree binfo = TREE_VEC_ELT (binfos, i);
+ 
+-      expand_expr_stmt (get_typeid_1 (BINFO_TYPE (binfo)));
+-      base = decay_conversion (get_tinfo_var (BINFO_TYPE (binfo)));
++      /* Get the base class type-info function pointer */
++
++      base_fn = get_tinfo_fn (TREE_TYPE (binfo)); 
++
++      /* Get the offset */
+ 
+       if (TREE_VIA_VIRTUAL (binfo))
+-	{
++        {
+ 	  tree t = BINFO_TYPE (binfo);
+ 	  const char *name;
+ 	  tree field;
+ 
+ 	  FORMAT_VBASE_NAME (name, t);
+ 	  field = lookup_field (type, get_identifier (name), 0, 0);
+-	  offset = size_binop (FLOOR_DIV_EXPR, 
+-		DECL_FIELD_BITPOS (field), size_int (BITS_PER_UNIT));
+-	  offset = convert (sizetype, offset);
++	  offset = size_binop (FLOOR_DIV_EXPR,
++	      DECL_FIELD_BITPOS (field), size_int (BITS_PER_UNIT));
++          offset = convert (sizetype, offset);
+ 	}
+       else
+-	offset = BINFO_OFFSET (binfo);
++        {
++	  offset = BINFO_OFFSET (binfo);
++	}
++
++      /* Get the is_virtual flag */
++
++      if (TREE_VIA_VIRTUAL (binfo))
++        is_virtual = boolean_true_node;
++      else
++        is_virtual = boolean_false_node;
++
++      /* Get the access */
+ 
+       if (TREE_VIA_PUBLIC (binfo))
+         access = access_public_node;
+       else if (TREE_VIA_PROTECTED (binfo))
+-	access = access_protected_node;
+-      else
+-	access = access_private_node;
+-      if (TREE_VIA_VIRTUAL (binfo))
+-	isvir = boolean_true_node;
++        access = access_protected_node;
+       else
+-	isvir = boolean_false_node;
++        access = access_private_node;
+ 
+-      elt = build
+-	(CONSTRUCTOR, base_info_type_node, NULL_TREE, tree_cons
+-	 (NULL_TREE, base, tree_cons
+-	  (NULL_TREE, offset, tree_cons
+-	   (NULL_TREE, isvir, tree_cons
+-	    (NULL_TREE, access, NULL_TREE)))));
+-      TREE_HAS_CONSTRUCTOR (elt) = TREE_CONSTANT (elt) = TREE_STATIC (elt) = 1;
+-      elts = expr_tree_cons (NULL_TREE, elt, elts);
+-      base_cnt++;
+-    }
+-#if 0
+-  i = n_base;
+-  while (vb)
+-    {
+-      tree b;
+-      access = access_public_node;
+-      while (--i >= 0)
+-	{
+-	  b = TREE_VEC_ELT (binfos, i);
+-	  if (BINFO_TYPE (vb) == BINFO_TYPE (b) && TREE_VIA_VIRTUAL (b))
+-	    {
+-	      if (TREE_VIA_PUBLIC (b))
+-		access = access_public_node;
+-	      else if (TREE_VIA_PROTECTED (b))
+-		access = access_protected_node;
+-	      else
+-		access = access_private_node;
+-	      break;
+-	    }
+-	}
+-      base = build_t_desc (BINFO_TYPE (vb), 1);
+-      offset = BINFO_OFFSET (vb);
+-      isvir = build_int_2 (1, 0);
+-
+-      base_list = expr_tree_cons (NULL_TREE, base, base_list);
+-      isvir_list = expr_tree_cons (NULL_TREE, isvir, isvir_list);
+-      acc_list = expr_tree_cons (NULL_TREE, access, acc_list);
+-      off_list = expr_tree_cons (NULL_TREE, offset, off_list);
++      /* Construct the __class_type_info::base_info structure and add it
++       * to the list of bases. */
+ 
+-      base_cnt++;
+-      vb = TREE_CHAIN (vb);
+-    }
+-#endif
++      base = build
++          (CONSTRUCTOR, base_class_type_info_node, NULL_TREE, tree_cons
++	    (NULL_TREE, decay_conversion(base_fn), tree_cons
++	      (NULL_TREE, offset, tree_cons
++	        (NULL_TREE, is_virtual, tree_cons
++		  (NULL_TREE, access, NULL_TREE)))));
++      TREE_HAS_CONSTRUCTOR (base) = 1;
++      TREE_CONSTANT (base) = 1;
++      TREE_STATIC (base) = 1;
++      bases = expr_tree_cons (NULL_TREE, base, bases);
++    }
++
++  tdecl = build_array_type (base_class_type_info_node, NULL_TREE);
++  bases = build (CONSTRUCTOR, tdecl, NULL_TREE, bases);
++  TREE_HAS_CONSTRUCTOR (bases) = 1;
++  TREE_CONSTANT (bases) = 1;
++  TREE_STATIC (bases) = 1;
++  complete_array_type (tdecl, bases, 1);
++
++  /* Build the type name string */
+ 
+   name = build_overload_name (type, 1, 1);
+   name_string = combine_strings (build_string (strlen (name)+1, name));
+ 
+-  {
+-    tree arrtype = build_array_type (base_info_type_node, NULL_TREE);
+-    elts = build (CONSTRUCTOR, arrtype, NULL_TREE, elts);
+-    TREE_HAS_CONSTRUCTOR (elts) = TREE_CONSTANT (elts)
+-      = TREE_STATIC (elts) = 1;
+-    complete_array_type (arrtype, elts, 1);
+-  }
+-
+-  elems = tree_cons
+-    (NULL_TREE, decay_conversion (tdecl), tree_cons
+-     (NULL_TREE, decay_conversion (name_string), tree_cons
+-      (NULL_TREE, decay_conversion (elts), tree_cons
+-       (NULL_TREE, cp_convert (sizetype, build_int_2 (base_cnt, 0)),
+-	NULL_TREE))));
+-
+-  fn = get_identifier ("__rtti_class");
+-  if (IDENTIFIER_GLOBAL_VALUE (fn))
+-    fn = IDENTIFIER_GLOBAL_VALUE (fn);
+-  else
+-    {
+-      push_obstacks (&permanent_obstack, &permanent_obstack);
+-      tmp = tree_cons
+-	(NULL_TREE, ptr_type_node, tree_cons
+-	 (NULL_TREE, const_string_type_node, tree_cons
+-	  (NULL_TREE, build_pointer_type (base_info_type_node), tree_cons
+-	   (NULL_TREE, sizetype, void_list_node))));
+-      tmp = build_function_type	(void_type_node, tmp);
+-  
+-      fn = build_lang_decl (FUNCTION_DECL, fn, tmp);
+-      DECL_EXTERNAL (fn) = 1;
+-      TREE_PUBLIC (fn) = 1;
+-      DECL_ARTIFICIAL (fn) = 1;
+-      pushdecl_top_level (fn);
+-      make_function_rtl (fn);
+-      pop_obstacks ();
+-    }
+-
+-  mark_used (fn);
+-  fn = build_call (fn, TREE_TYPE (TREE_TYPE (fn)), elems);
+-  expand_expr_stmt (fn);
+-}
++  /* Create type-info node constant variable */
+ 
+-/* Build an initializer for a __pointer_type_info node.  */
++  push_obstacks (&permanent_obstack, &permanent_obstack);
+ 
+-static void
+-expand_ptr_desc (tdecl, type)
+-     tree tdecl;
+-     tree type;
+-{
+-  tree t, elems, fn;
+-  const char *name = build_overload_name (type, 1, 1);
+-  tree name_string = combine_strings (build_string (strlen (name)+1, name));
++  tdecl = build_decl (VAR_DECL, tname, class_type_info_node); 
++  DECL_INITIAL (tdecl) = build 
++      (CONSTRUCTOR, class_type_info_node, NULL_TREE, tree_cons
++        (NULL_TREE, build_int_2(RTTI_CLASS,0), tree_cons
++          (NULL_TREE, decay_conversion(name_string), tree_cons
++            (NULL_TREE, cp_convert(sizetype, build_int_2(nr_bases,0)), tree_cons
++	      (NULL_TREE, decay_conversion(bases), NULL_TREE)))));
++  TREE_CONSTANT (DECL_INITIAL (tdecl)) = 1;
++  TREE_PUBLIC (tdecl) = 1;
++  TREE_STATIC (tdecl) = 1;
++  TREE_READONLY (tdecl) = 1;
++  DECL_EXTERNAL (tdecl) = 0;
++  DECL_ARTIFICIAL (tdecl) = 1;
++  DECL_ALIGN (tdecl) = TYPE_ALIGN (ptr_type_node);
++  DECL_ONE_ONLY (tdecl) = 1; 
++  UNIQUE_SECTION(tdecl, 0);
++  pushdecl_top_level (tdecl);
++  cp_finish_decl (tdecl, NULL_TREE, NULL_TREE, 0, 0);
+ 
+-  type = TREE_TYPE (type);
+-  expand_expr_stmt (get_typeid_1 (type));
+-  t = decay_conversion (get_tinfo_var (type));
+-  elems = tree_cons
+-    (NULL_TREE, decay_conversion (tdecl), tree_cons
+-     (NULL_TREE, decay_conversion (name_string), tree_cons
+-      (NULL_TREE, t, NULL_TREE)));
+-
+-  fn = get_identifier ("__rtti_ptr");
+-  if (IDENTIFIER_GLOBAL_VALUE (fn))
+-    fn = IDENTIFIER_GLOBAL_VALUE (fn);
+-  else
+-    {
+-      tree tmp;
+-      push_obstacks (&permanent_obstack, &permanent_obstack);
+-      tmp = tree_cons
+-	(NULL_TREE, ptr_type_node, tree_cons
+-	 (NULL_TREE, const_string_type_node, tree_cons
+-	  (NULL_TREE, build_pointer_type (type_info_type_node),
+-	   void_list_node)));
+-      tmp = build_function_type	(void_type_node, tmp);
+-  
+-      fn = build_lang_decl (FUNCTION_DECL, fn, tmp);
+-      DECL_EXTERNAL (fn) = 1;
+-      TREE_PUBLIC (fn) = 1;
+-      DECL_ARTIFICIAL (fn) = 1;
+-      pushdecl_top_level (fn);
+-      make_function_rtl (fn);
+-      pop_obstacks ();
+-    }
++  pop_obstacks ();
+ 
+-  mark_used (fn);
+-  fn = build_call (fn, TREE_TYPE (TREE_TYPE (fn)), elems);
+-  expand_expr_stmt (fn);
++  return tdecl;
+ }
+ 
+-/* Build an initializer for a __attr_type_info node.  */
+-
+-static void
+-expand_attr_desc (tdecl, type)
+-     tree tdecl;
++static tree
++get_tinfo_var (type)
+      tree type;
+ {
+-  tree elems, t, fn;
+-  const char *name = build_overload_name (type, 1, 1);
+-  tree name_string = combine_strings (build_string (strlen (name)+1, name));
+-  tree attrval = build_int_2 (TYPE_QUALS (type), 0);
+-
+-  expand_expr_stmt (get_typeid_1 (TYPE_MAIN_VARIANT (type)));
+-  t = decay_conversion (get_tinfo_var (TYPE_MAIN_VARIANT (type)));
+-  elems = tree_cons
+-    (NULL_TREE, decay_conversion (tdecl), tree_cons
+-     (NULL_TREE, decay_conversion (name_string), tree_cons
+-      (NULL_TREE, attrval, expr_tree_cons (NULL_TREE, t, NULL_TREE))));
+-
+-  fn = get_identifier ("__rtti_attr");
+-  if (IDENTIFIER_GLOBAL_VALUE (fn))
+-    fn = IDENTIFIER_GLOBAL_VALUE (fn);
+-  else
+-    {
+-      tree tmp;
+-      push_obstacks (&permanent_obstack, &permanent_obstack);
+-      tmp = tree_cons
+-	(NULL_TREE, ptr_type_node, tree_cons
+-	 (NULL_TREE, const_string_type_node, tree_cons
+-	  (NULL_TREE, integer_type_node, tree_cons
+-	   (NULL_TREE, build_pointer_type (type_info_type_node),
+-	    void_list_node))));
+-      tmp = build_function_type	(void_type_node, tmp);
+-  
+-      fn = build_lang_decl (FUNCTION_DECL, fn, tmp);
+-      DECL_EXTERNAL (fn) = 1;
+-      TREE_PUBLIC (fn) = 1;
+-      DECL_ARTIFICIAL (fn) = 1;
+-      pushdecl_top_level (fn);
+-      make_function_rtl (fn);
+-      pop_obstacks ();
+-    }
++  tree tname = build_overload_with_type (get_identifier ("__ti"), type);
++  tree tdecl, arrtype;
++  int size;
+ 
+-  mark_used (fn);
+-  fn = build_call (fn, TREE_TYPE (TREE_TYPE (fn)), elems);
+-  expand_expr_stmt (fn);
+-}
++  /* If the type-info structure is already known, return it. */
+ 
+-/* Build an initializer for a type_info node that just has a name.  */
++  if (IDENTIFIER_GLOBAL_VALUE (tname))
++    return IDENTIFIER_GLOBAL_VALUE (tname);
++  
++  /* Construct the type-info structure and initialize it */
+ 
+-static void
+-expand_generic_desc (tdecl, type, fnname)
+-     tree tdecl;
+-     tree type;
+-     const char *fnname;
+-{
+-  const char *name = build_overload_name (type, 1, 1);
+-  tree name_string = combine_strings (build_string (strlen (name)+1, name));
+-  tree elems = tree_cons
+-    (NULL_TREE, decay_conversion (tdecl), tree_cons
+-     (NULL_TREE, decay_conversion (name_string), NULL_TREE));
+-
+-  tree fn = get_identifier (fnname);
+-  if (IDENTIFIER_GLOBAL_VALUE (fn))
+-    fn = IDENTIFIER_GLOBAL_VALUE (fn);
++  if (TREE_CODE (type) == FUNCTION_TYPE)
++    tdecl = build_function_type_info (tname, type);
++  else if (TREE_CODE (type) == ARRAY_TYPE)
++    tdecl = build_simple_type_info (tname, type);
++  else if (TYPE_QUALS (type) != TYPE_UNQUALIFIED) 
++    tdecl = build_attribute_type_info (tname, type);
++  else if (TREE_CODE (type) == POINTER_TYPE)
++    {
++      if (TREE_CODE (TREE_TYPE (type)) == OFFSET_TYPE)
++        tdecl = build_simple_type_info (tname, type);
++      else if (TREE_CODE (TREE_TYPE (type)) == METHOD_TYPE)
++        tdecl = build_simple_type_info (tname, type);
++      else
++        tdecl = build_pointer_type_info (tname, type);
++    }
++  else if (TYPE_PTRMEMFUNC_P (type))
++    tdecl = build_simple_type_info (tname, type);
++  else if (IS_AGGR_TYPE (type))
++    tdecl = build_class_type_info (tname, type);
++  else if (TREE_CODE (type) == ENUMERAL_TYPE) 
++    tdecl = build_simple_type_info (tname, type);
+   else
+     {
+-      tree tmp;
+-      push_obstacks (&permanent_obstack, &permanent_obstack);
+-      tmp = tree_cons
+-	(NULL_TREE, ptr_type_node, tree_cons
+-	 (NULL_TREE, const_string_type_node, void_list_node));
+-      tmp = build_function_type (void_type_node, tmp);
+-  
+-      fn = build_lang_decl (FUNCTION_DECL, fn, tmp);
+-      DECL_EXTERNAL (fn) = 1;
+-      TREE_PUBLIC (fn) = 1;
+-      DECL_ARTIFICIAL (fn) = 1;
+-      pushdecl_top_level (fn);
+-      make_function_rtl (fn);
+-      pop_obstacks ();
++      fprintf(stderr, "ABORTING: TREE_CODE is %d\n", TREE_CODE(type));
++      debug_tree(type);
++      my_friendly_abort(252);
+     }
+-
+-  mark_used (fn);
+-  fn = build_call (fn, TREE_TYPE (TREE_TYPE (fn)), elems);
+-  expand_expr_stmt (fn);
+-}
+-
+-/* Generate the code for a type_info initialization function.
+-   Note that we take advantage of the passage
+-
+-   5.2.7  Type identification                               [expr.typeid]
+-   
+-   Whether or not the destructor is called for the type_info object at the
+-   end of the program is unspecified.
+-
+-   and don't bother to arrange for these objects to be destroyed.  It
+-   doesn't matter, anyway, since the destructors don't do anything.
+-       
+-   This must only be called from toplevel (i.e. from finish_file)!  */
++  return tdecl;
++}
+ 
+ void
+ synthesize_tinfo_fn (fndecl)
+@@ -1136,68 +1172,31 @@
+     {
+       import_export_decl (fndecl);
+       if (DECL_REALLY_EXTERN (fndecl))
+-	return;
++        return;
+     }
+ 
+-  tdecl = get_tinfo_var (type);
+-  DECL_EXTERNAL (tdecl) = 0;
+-  TREE_STATIC (tdecl) = 1;
+-  DECL_COMMON (tdecl) = 1;
+-  TREE_USED (tdecl) = 1;
+-  DECL_ALIGN (tdecl) = TYPE_ALIGN (ptr_type_node);
+-  cp_finish_decl (tdecl, NULL_TREE, NULL_TREE, 0, 0);
++  /* Mark that we are constructing a type info node */
++
++  start_type_info_node();
++
++  /* Create the type-info structure */
++
++  tdecl = get_tinfo_var (type); 
++
++  /* Create the type-info function */
+ 
+   start_function (NULL_TREE, fndecl, NULL_TREE, 1);
+   store_parm_decls ();
+   clear_last_expr ();
+   push_momentary ();
+-
+-  /* If the first word of the array (the vtable) is non-zero, we've already
+-     initialized the object, so don't do it again.  */
+   addr = decay_conversion (tdecl);
+-  tmp = cp_convert (build_pointer_type (ptr_type_node), addr);
+-  tmp = build_indirect_ref (tmp, 0);
+-  tmp = build_binary_op (EQ_EXPR, tmp, integer_zero_node);
+-  expand_start_cond (tmp, 0);
+-
+-  if (TREE_CODE (type) == FUNCTION_TYPE)
+-    expand_generic_desc (tdecl, type, "__rtti_func");
+-  else if (TREE_CODE (type) == ARRAY_TYPE)
+-    expand_generic_desc (tdecl, type, "__rtti_array");
+-  else if (TYPE_QUALS (type) != TYPE_UNQUALIFIED)
+-    expand_attr_desc (tdecl, type);
+-  else if (TREE_CODE (type) == POINTER_TYPE)
+-    {
+-      if (TREE_CODE (TREE_TYPE (type)) == OFFSET_TYPE)
+-	expand_generic_desc (tdecl, type, "__rtti_ptmd");
+-      else if (TREE_CODE (TREE_TYPE (type)) == METHOD_TYPE)
+-	expand_generic_desc (tdecl, type, "__rtti_ptmf");
+-      else
+-	expand_ptr_desc (tdecl, type);
+-    }
+-  else if (TYPE_PTRMEMFUNC_P (type))
+-    expand_generic_desc (tdecl, type, "__rtti_ptmf");
+-  else if (IS_AGGR_TYPE (type))
+-    {
+-      if (CLASSTYPE_N_BASECLASSES (type) == 0)
+-	expand_generic_desc (tdecl, type, "__rtti_user");
+-      else if (! TYPE_USES_COMPLEX_INHERITANCE (type)
+-	       && (TREE_VIA_PUBLIC
+-		   (TREE_VEC_ELT (TYPE_BINFO_BASETYPES (type), 0))))
+-	expand_si_desc (tdecl, type);
+-      else
+-	expand_class_desc (tdecl, type);
+-    }
+-  else if (TREE_CODE (type) == ENUMERAL_TYPE)
+-    expand_generic_desc (tdecl, type, "__rtti_user");
+-  else
+-    my_friendly_abort (252);
+-
+-  expand_end_cond ();
+-
+-  /* OK, now return the type_info object.  */
+-  tmp = cp_convert (build_pointer_type (type_info_type_node), addr);
++  tmp = build_x_unary_op (ADDR_EXPR, addr); 
++  tmp = cp_convert (build_pointer_type (type_info_type_node), tmp);  
+   tmp = build_indirect_ref (tmp, 0);
+   c_expand_return (tmp);
+   finish_function (lineno, 0, 0);
++
++  /* Mark that we have finished constructing a type info node */
++
++  finish_type_info_node();
+ }
+--- orig/gcc-2.95.3/gcc/cp/rtti.h	2004-05-07 08:49:39.966088100 +0200
++++ patched/gcc-2.95.3/gcc/cp/rtti.h	2004-05-07 08:49:39.956073700 +0200
+@@ -0,0 +1,34 @@
++/* RunTime Type Identification
++   Copyright (C) 1995, 96-97, 1998, 1999 Free Software Foundation, Inc.
++   Written by Stefan Sinnige (ssinnige@yhoo.com)
++
++This file is part of GNU CC.
++
++GNU CC is free software; you can redistribute it and/or modify
++it under the terms of the GNU General Public License as published by
++the Free Software Foundation; either version 2, or (at your option)
++any later version.
++
++GNU CC is distributed in the hope that it will be useful,
++but WITHOUT ANY WARRANTY; without even the implied warranty of
++MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++GNU General Public License for more details.
++
++You should have received a copy of the GNU General Public License
++along with GNU CC; see the file COPYING.  If not, write to
++the Free Software Foundation, 59 Temple Place - Suite 330,
++Boston, MA 02111-1307, USA.  */
++
++#ifndef __RTTI_H__
++#define __RTTI_H__
++
++enum
++{
++  RTTI_SIMPLE = 1,
++  RTTI_FUNCTION,
++  RTTI_POINTER,
++  RTTI_ATTRIBUTE,
++  RTTI_CLASS,
++};
++
++#endif /* __RTTI_H__ */
+--- orig/gcc-2.95.3/gcc/cp/tinfo.cc	1999-05-03 00:44:24.000000000 +0200
++++ patched/gcc-2.95.3/gcc/cp/tinfo.cc	2004-05-07 08:49:39.966088100 +0200
+@@ -25,110 +25,3 @@
+ // This exception does not however invalidate any other reasons why
+ // the executable file might be covered by the GNU General Public License.
+ 
+-#pragma implementation "typeinfo"
+-
+-#include <stddef.h>
+-#include "tinfo.h"
+-#include "new"			// for placement new
+-
+-// This file contains the minimal working set necessary to link with code
+-// that uses virtual functions and -frtti but does not actually use RTTI
+-// functionality.
+-
+-std::type_info::
+-~type_info ()
+-{ }
+-
+-// We can't rely on common symbols being shared between shared objects.
+-bool std::type_info::
+-operator== (const std::type_info& arg) const
+-{
+-  return (&arg == this) || (strcmp (name (), arg.name ()) == 0);
+-}
+-
+-extern "C" void
+-__rtti_class (void *addr, const char *name,
+-	      const __class_type_info::base_info *bl, size_t bn)
+-{ new (addr) __class_type_info (name, bl, bn); }
+-
+-extern "C" void
+-__rtti_si (void *addr, const char *n, const std::type_info *ti)
+-{
+-  new (addr) __si_type_info
+-    (n, static_cast <const __user_type_info &> (*ti));
+-}
+-
+-extern "C" void
+-__rtti_user (void *addr, const char *name)
+-{ new (addr) __user_type_info (name); }
+-
+-// dynamic_cast helper methods.
+-// Returns a pointer to the desired sub-object or 0.
+-
+-void * __user_type_info::
+-dcast (const type_info& to, int, void *addr, const type_info *, void *) const
+-{ return (*this == to) ? addr : 0; }
+-
+-void * __si_type_info::
+-dcast (const type_info& to, int require_public, void *addr,
+-       const type_info *sub, void *subptr) const
+-{
+-  if (*this == to)
+-    return addr;
+-  return base.dcast (to, require_public, addr, sub, subptr);
+-}
+-
+-void* __class_type_info::
+-dcast (const type_info& desired, int is_public, void *objptr,
+-       const type_info *sub, void *subptr) const
+-{
+-  if (*this == desired)
+-    return objptr;
+-
+-  void *match_found = 0;
+-  for (size_t i = 0; i < n_bases; i++)
+-    {
+-      if (is_public && base_list[i].access != PUBLIC)
+-	continue;
+-
+-      void *p = (char *)objptr + base_list[i].offset;
+-      if (base_list[i].is_virtual)
+-	p = *(void **)p;
+-      p = base_list[i].base->dcast (desired, is_public, p, sub, subptr);
+-      if (p)
+-	{
+-	  if (match_found == 0)
+-	    match_found = p;
+-	  else if (match_found != p)
+-	    {
+-	      if (sub)
+-		{
+-		  // Perhaps we're downcasting from *sub to desired; see if
+-		  // subptr is a subobject of exactly one of {match_found,p}.
+-
+-		  const __user_type_info &d =
+-		    static_cast <const __user_type_info &> (desired);
+-
+-		  void *os = d.dcast (*sub, 1, match_found);
+-		  void *ns = d.dcast (*sub, 1, p);
+-
+-		  if (os == ns)
+-		    /* ambiguous -- subptr is a virtual base */;
+-		  else if (os == subptr)
+-		    continue;
+-		  else if (ns == subptr)
+-		    {
+-		      match_found = p;
+-		      continue;
+-		    }
+-		}
+-
+-	      // base found at two different pointers,
+-	      // conversion is not unique
+-	      return 0;
+-	    }
+-	}
+-    }
+-
+-  return match_found;
+-}
+--- orig/gcc-2.95.3/gcc/cp/tinfo.h	1999-04-02 17:35:57.000000000 +0200
++++ patched/gcc-2.95.3/gcc/cp/tinfo.h	2004-05-07 08:49:39.976102500 +0200
+@@ -1,55 +1,3 @@
+ // RTTI support internals for -*- C++ -*-
+ // Copyright (C) 1994, 1995, 1996, 1998 Free Software Foundation
+ 
+-#include "typeinfo"
+-
+-// Class declarations shared between the typeinfo implementation files.
+-
+-// type_info for a class with no base classes (or an enum).
+-
+-struct __user_type_info : public std::type_info {
+-  __user_type_info (const char *n) : type_info (n) {}
+-
+-  // If our type can be converted to the desired type, 
+-  // return the pointer, adjusted accordingly; else return 0.
+-  virtual void* dcast (const type_info &, int, void *,
+-		       const type_info * = 0, void * = 0) const;
+-};
+-
+-// type_info for a class with one public, nonvirtual base class.
+-
+-class __si_type_info : public __user_type_info {
+-  const __user_type_info &base;
+-
+-public:
+-  __si_type_info (const char *n, const __user_type_info &b)
+-    : __user_type_info (n), base (b) { }
+-
+-  virtual void *dcast (const type_info &, int, void *,
+-		       const type_info * = 0, void * = 0) const;
+-};
+-
+-// type_info for a general class.
+-
+-typedef unsigned int USItype	__attribute__ ((mode (SI)));
+-
+-struct __class_type_info : public __user_type_info {
+-  enum access { PUBLIC = 1, PROTECTED = 2, PRIVATE = 3 };
+-
+-  struct base_info {
+-    const __user_type_info *base;
+-    USItype offset: 29;
+-    bool is_virtual: 1;
+-    enum access access: 2;
+-  };
+-
+-  const base_info *base_list;
+-  size_t n_bases;
+-
+-  __class_type_info (const char *name, const base_info *bl, size_t bn)
+-    : __user_type_info (name), base_list (bl), n_bases (bn) {}
+-
+-  // This is a little complex.
+-  virtual void* dcast (const type_info &, int, void *,
+-		       const type_info * = 0, void * = 0) const;
+-};
+--- orig/gcc-2.95.3/gcc/cp/tinfo2.cc	1998-12-16 22:16:15.000000000 +0100
++++ patched/gcc-2.95.3/gcc/cp/tinfo2.cc	2004-05-07 08:49:39.986116900 +0200
+@@ -25,68 +25,181 @@
+ // This exception does not however invalidate any other reasons why
+ // the executable file might be covered by the GNU General Public License.
+ 
+-#include <stddef.h>
++#include "typeinfo"
+ #include "tinfo.h"
+-#include "new"			// for placement new
++#include "rtti.h"
++
++// type_info internals 
+ 
+ using std::type_info;
+ 
+-bool
+-type_info::before (const type_info &arg) const
++struct __simple_type_info
+ {
+-  return strcmp (name (), arg.name ()) < 0;
+-}
++  unsigned char kind;			/* RTTI_SIMPLE */
++  const char *name;
++};
+ 
+-// type info for pointer type.
++struct __function_type_info
++{
++  unsigned char kind;			/* RTTI_FUNCTION */
++  const char *name;
++};
+ 
+-struct __pointer_type_info : public type_info {
+-  const type_info& type;
++struct __pointer_type_info
++{
++  unsigned char kind;			/* RTTI_POINTER */
++  const char *name;
++  const type_info& (*type)(void);
++};
+ 
+-  __pointer_type_info (const char *n, const type_info& ti)
+-    : type_info (n), type (ti) {}
++struct __attr_type_info
++{
++  unsigned char kind;			/* RTTI_ATTRIBUTE */
++  const char *name;
++  const type_info& (*type)(void);
++  enum cv {NONE=0, CONST=1, VOLATILE=2, CONSTVOL=1|2};
++  cv attr;
+ };
+ 
+-// type info for attributes
++struct __class_type_info
++{
++  unsigned char kind;			/* RTTI_CLASS */
++  const char *name;
++  unsigned int nr_bases;
++  enum access {PUBLIC=1, PROTECTED=2, PRIVATE=3};
++  struct base_info
++  {
++    const type_info& (*type)(void);
++    unsigned offset: 29;
++    bool is_virtual: 1;
++    enum access access: 2;
++  } *bases;
++};
+ 
+-struct __attr_type_info : public type_info {
+-  enum cv { NONE = 0, CONST = 1, VOLATILE = 2, CONSTVOL = 1 | 2 };
++bool
++type_info::before(const type_info& other) const
++{
++  return strcmp(name(), other.name()) < 0;
++}
+ 
+-  const type_info& type;
+-  cv attr;
++bool 
++type_info::operator==(const type_info& other) const
++{
++  return (this == &other) || (strcmp(name(), other.name()) == 0);
++}
+ 
+-  __attr_type_info (const char *n, cv a, const type_info& t)
+-    : type_info (n), type (t), attr (a) {}
+-};
++bool 
++type_info::operator!=(const type_info& other) const
++{
++  return !(operator==(other));
++}
+ 
+-// type_info for builtin type
++const char*
++type_info::name() const
++{
++  switch (*((const unsigned char*)this))
++  {
++    case RTTI_SIMPLE:
++    {
++        const __simple_type_info* _t = (const __simple_type_info*) this;
++        return _t->name;
++    }
++    case RTTI_FUNCTION:
++    {
++        const __function_type_info* _t = (const __function_type_info*) this;
++        return _t->name;
++    }
++    case RTTI_POINTER:
++    {
++        const __pointer_type_info* _t = (const __pointer_type_info*) this;
++        return _t->name;
++    }
++    case RTTI_ATTRIBUTE:
++    {
++        const __attr_type_info* _t = (const __attr_type_info*) this;
++        return _t->name;
++    }
++    case RTTI_CLASS:
++    {
++        const __class_type_info* _t = (const __class_type_info*) this;
++        return _t->name;
++    }
++  }
++  return 0;
++}
+ 
+-struct __builtin_type_info : public type_info {
+-  __builtin_type_info (const char *n): type_info (n) {}
+-};
++extern "C" void *
++__dynamic_cast_1 (const type_info *from, const type_info *to,
++                  int require_public, void *address,
++                  const type_info *sub, void *subptr)
++{
++  if (*from == *to)
++    return address;
+ 
+-// type info for function.
++  if (*((const unsigned char*)from) != RTTI_CLASS)
++    {
++      return 0;
++    }
++  
++  /* Casting class types */
+ 
+-struct __func_type_info : public type_info {
+-  __func_type_info (const char *n) : type_info (n) {}
+-};
++  const __class_type_info *ft = (const __class_type_info*)from;
++  const __class_type_info *tt = (const __class_type_info*)to;
+ 
+-// type info for pointer to member function.
++  void *match_found = 0;
++  for (unsigned i = 0; i < ft->nr_bases; i++)
++    {
++      if (require_public && ft->bases[i].access != __class_type_info::PUBLIC)
++	continue;
+ 
+-struct __ptmf_type_info : public type_info {
+-  __ptmf_type_info (const char *n) : type_info (n) {}
+-};
++      void *p = (char *)address + ft->bases[i].offset;
++      if (ft->bases[i].is_virtual)
++	p = *(void **)p;
++      p = __dynamic_cast_1 (
++            &(ft->bases[i].type()), to, require_public, p, sub, subptr);
++      if (p)
++	{
++	  if (match_found == 0)
++	    match_found = p;
++	  else if (match_found != p)
++	    {
++	      if (sub)
++		{
++		  // Perhaps we're downcasting from *sub to desired; see if
++		  // subptr is a subobject of exactly one of {match_found,p}.
+ 
+-// type info for pointer to data member.
++		  void *os = __dynamic_cast_1 (to, sub, 1, match_found, 0, 0);
++		  void *ns = __dynamic_cast_1 (to, sub, 1, p, 0, 0);
+ 
+-struct __ptmd_type_info : public type_info {
+-  __ptmd_type_info (const char *n): type_info (n) {}
+-};
++		  if (os == ns)
++		    /* ambiguous -- subptr is a virtual base */;
++		  else if (os == subptr)
++		    continue;
++		  else if (ns == subptr)
++		    {
++		      match_found = p;
++		      continue;
++		    }
++		}
+ 
+-// type info for array.
++	      // base found at two different pointers,
++	      // conversion is not unique
++	      return 0;
++	    }
++	}
++    }
+ 
+-struct __array_type_info : public type_info {
+-  __array_type_info (const char *n): type_info (n) {}
+-};
++  return match_found;
++}
++
++extern "C" void *
++__dynamic_cast (const type_info& (*from)(void), const type_info& (*to)(void),
++                int require_public, void *address,
++                const type_info & (*sub)(void), void *subptr)
++{
++  return __dynamic_cast_1 (&(from()), &(to()), require_public, address, 
++      &(sub()), subptr);
++}
+ 
+ // Entry points for the compiler.
+ 
+@@ -97,10 +210,10 @@
+ __throw_type_match_rtti (const void *catch_type_r, const void *throw_type_r,
+ 			 void *objptr)
+ {
+-  const type_info &catch_type = *(const type_info *)catch_type_r;
+-  const type_info &throw_type = *(const type_info *)throw_type_r;
++  const type_info *catch_type = (const type_info *)catch_type_r;
++  const type_info *throw_type = (const type_info *)throw_type_r;
+   
+-  if (catch_type == throw_type)
++  if (*catch_type == *throw_type)
+     return objptr;
+   
+ #if 0
+@@ -110,38 +223,35 @@
+ 
+   void *new_objptr = 0;
+ 
+-  if (const __user_type_info *p
+-      = dynamic_cast <const __user_type_info *> (&throw_type))
++  if (*((const unsigned char*)throw_type) == RTTI_CLASS)
+     {
+       /* The 1 skips conversions to private bases. */
+-      new_objptr = p->dcast (catch_type, 1, objptr);
++      new_objptr = __dynamic_cast_1(throw_type, catch_type, 1, objptr, 0, 0);
+     }
+-  else if (const __pointer_type_info *fr =
+-	   dynamic_cast <const __pointer_type_info *> (&throw_type))
++  else if (*((const unsigned char*)throw_type) == RTTI_POINTER)
+     {
+-      const __pointer_type_info *to =
+-	   dynamic_cast <const __pointer_type_info *> (&catch_type);
+-
+-      if (! to)
++      if (*((const unsigned char*)catch_type) != RTTI_POINTER)
+ 	goto fail;
+ 
+-      const type_info *subfr = &fr->type, *subto = &to->type;
++      const __pointer_type_info *fr = (const __pointer_type_info*) throw_type;
++      const __pointer_type_info *to = (const __pointer_type_info*) catch_type;
++      const type_info *subfr = &fr->type(), *subto = &to->type();
+       __attr_type_info::cv cvfrom, cvto;
+ 
+-      if (const __attr_type_info *at
+-	  = dynamic_cast <const __attr_type_info *> (subfr))
++      if (*((const unsigned char*)subfr) == RTTI_ATTRIBUTE)
+ 	{
++          const __attr_type_info *at = (const __attr_type_info*) subfr;
+ 	  cvfrom = at->attr;
+-	  subfr = &at->type;
++	  subfr = &at->type();
+ 	}
+       else
+ 	cvfrom = __attr_type_info::NONE;
+       
+-      if (const __attr_type_info *at
+-	  = dynamic_cast <const __attr_type_info *> (subto))
++      if (*((const unsigned char*)subto) == RTTI_ATTRIBUTE)
+ 	{
++          const __attr_type_info *at = (const __attr_type_info*) subto;
+ 	  cvto = at->attr;
+-	  subto = &at->type;
++	  subto = &at->type();
+ 	}
+       else
+ 	cvto = __attr_type_info::NONE;
+@@ -155,43 +265,41 @@
+       if (*subto == *subfr)
+ 	new_objptr = objptr;
+       else if (*subto == typeid (void)
+-	       && dynamic_cast <const __func_type_info *> (subfr) == 0)
++               && (*((const unsigned char*)subfr) != RTTI_FUNCTION))
+ 	new_objptr = objptr;
+-      else if (const __user_type_info *p
+-	       = dynamic_cast <const __user_type_info *> (subfr))
++      else if (*((const unsigned char*)subfr) == RTTI_CLASS)
+ 	{
+ 	  /* The 1 skips conversions to private bases. */
+-	  new_objptr = p->dcast (*subto, 1, objptr);
++	  new_objptr = __dynamic_cast_1(subfr, subto, 1, objptr, 0, 0);
+ 	}
+-      else if (const __pointer_type_info *pfr
+-	       = dynamic_cast <const __pointer_type_info *> (subfr))
++      else if (*((const unsigned char*)subfr) == RTTI_POINTER)
+ 	{
+ 	  // Multi-level pointer conversion.
+ 
+-	  const __pointer_type_info *pto
+-	    = dynamic_cast <const __pointer_type_info *> (subto);
+-
+-	  if (! pto)
++          if (*((const unsigned char*)to) != RTTI_POINTER)
+ 	    goto fail;
+ 	    
++	  const __pointer_type_info *pfr = (const __pointer_type_info*) subfr;
++	  const __pointer_type_info *pto = (const __pointer_type_info*) subto;
++
+ 	  bool constp = (cvto & __attr_type_info::CONST);
+-	  for (subto = &pto->type, subfr = &pfr->type; ;
+-	       subto = &pto->type, subfr = &pfr->type)
++	  for (subto = &pto->type(), subfr = &pfr->type(); ;
++	       subto = &pto->type(), subfr = &pfr->type())
+ 	    {
+-	      if (const __attr_type_info *at
+-		  = dynamic_cast <const __attr_type_info *> (subfr))
++              if (*((const unsigned char*)subfr) == RTTI_ATTRIBUTE)
+ 		{
++	          const __attr_type_info *at = (const __attr_type_info*) subfr;
+ 		  cvfrom = at->attr;
+-		  subfr = &at->type;
++		  subfr = &at->type();
+ 		}
+ 	      else
+ 		cvfrom = __attr_type_info::NONE;
+       
+-	      if (const __attr_type_info *at
+-		  = dynamic_cast <const __attr_type_info *> (subto))
++              if (*((const unsigned char*)subto) == RTTI_ATTRIBUTE)
+ 		{
++	          const __attr_type_info *at = (const __attr_type_info*) subto;
+ 		  cvto = at->attr;
+-		  subto = &at->type;
++		  subto = &at->type();
+ 		}
+ 	      else
+ 		cvto = __attr_type_info::NONE;
+@@ -215,9 +323,8 @@
+ 		  break;
+ 		}
+ 
+-	      pto = dynamic_cast <const __pointer_type_info *> (subto);
+-	      pfr = dynamic_cast <const __pointer_type_info *> (subfr);
+-	      if (! pto || ! pfr)
++              if ((*((const unsigned char*)subto) != RTTI_POINTER) ||
++                  (*((const unsigned char*)subto) != RTTI_POINTER))
+ 		goto fail;		
+ 
+ 	      if (! (cvto & __attr_type_info::CONST))
+@@ -240,61 +347,18 @@
+ bool
+ __is_pointer (void *p)
+ {
+-  const type_info *t = reinterpret_cast <const type_info *>(p);
+-  const __pointer_type_info *pt =
+-    dynamic_cast <const __pointer_type_info *> (t);
+-  return pt != 0;
+-}
+-
+-extern "C" void
+-__rtti_ptr (void *addr, const char *n, const type_info *ti)
+-{ new (addr) __pointer_type_info (n, *ti); }
+-
+-extern "C" void
+-__rtti_attr (void *addr, const char *n, int attrval, const type_info *ti)
+-{
+-  new (addr) __attr_type_info
+-    (n, static_cast <__attr_type_info::cv> (attrval), *ti);
++  return (*((const unsigned char*)p)) == RTTI_POINTER;
+ }
+ 
+-extern "C" void
+-__rtti_func (void *addr, const char *name)
+-{ new (addr) __func_type_info (name); }
+-
+-extern "C" void
+-__rtti_ptmf (void *addr, const char *name)
+-{ new (addr) __ptmf_type_info (name); }
+-
+-extern "C" void
+-__rtti_ptmd (void *addr, const char *name)
+-{ new (addr) __ptmd_type_info (name); }
+-
+-extern "C" void
+-__rtti_array (void *addr, const char *name)
+-{ new (addr) __array_type_info (name); }
+-
+-extern "C" void *
+-__dynamic_cast (const type_info& (*from)(void), const type_info& (*to)(void),
+-		int require_public, void *address,
+-		const type_info & (*sub)(void), void *subptr)
+-{
+-  return static_cast <const __user_type_info &> (from ()).dcast
+-    (to (), require_public, address, &(sub ()), subptr);
+-}
+-
+-// type_info nodes and functions for the builtin types.  The mangling here
+-// must match the mangling in gcc/cp/rtti.c.
+-
+ #define BUILTIN(mangled)					\
+-unsigned char __ti##mangled [sizeof (__builtin_type_info)]	\
+-  __attribute__ ((aligned (__alignof__ (void *))));		\
++const struct __simple_type_info __ti##mangled = 		\
++  {RTTI_SIMPLE, #mangled};					\
+ extern "C" const type_info &__tf##mangled (void) {		\
+-  if ((*(void **) __ti##mangled) == 0)				\
+-    new (__ti##mangled) __builtin_type_info (#mangled);		\
+-  return *(type_info *)__ti##mangled;				\
++  return (const type_info &)__ti##mangled;			\
+ }
+ 
+ BUILTIN (v); BUILTIN (x); BUILTIN (l); BUILTIN (i); BUILTIN (s); BUILTIN (b);
+ BUILTIN (c); BUILTIN (w); BUILTIN (r); BUILTIN (d); BUILTIN (f);
+ BUILTIN (Ui); BUILTIN (Ul); BUILTIN (Ux); BUILTIN (Us); BUILTIN (Uc);
+ BUILTIN (Sc);
++
+--- orig/gcc-2.95.3/gcc/cp/inc/typeinfo	1998-12-16 22:16:26.000000000 +0100
++++ patched/gcc-2.95.3/gcc/cp/inc/typeinfo	2004-05-07 08:49:39.986116900 +0200
+@@ -12,34 +12,19 @@
+ 
+ namespace std {
+ 
+-class type_info {
+-private:
+-  // assigning type_info is not supported.  made private.
+-  type_info& operator= (const type_info&);
+-  type_info (const type_info&);
+-
+-protected:
+-  explicit type_info (const char *n): _name (n) { }
+-
+-  const char *_name;
+-
++class type_info
++{
+ public:
+-  // destructor
+-  virtual ~type_info ();
+-    
+-  bool before (const type_info& arg) const;
+-  const char* name () const
+-    { return _name; }
+-  bool operator== (const type_info& arg) const;
+-  bool operator!= (const type_info& arg) const;
++	virtual ~type_info() {}
++	bool operator==(const type_info&) const;
++	bool operator!=(const type_info&) const;
++	bool before(const type_info&) const;
++	const char* name() const;
++private:
++	type_info(const type_info&);
++	type_info& operator=(const type_info&);
+ };
+ 
+-inline bool type_info::
+-operator!= (const type_info& arg) const
+-{
+-  return !operator== (arg);
+-}
+-
+ class bad_cast : public exception {
+ public:
+   bad_cast() { }

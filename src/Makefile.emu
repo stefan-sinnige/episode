@@ -1,0 +1,79 @@
+# Copyright (C) 2002 Stefan Sinnige.
+# 
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+# 
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+# 
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+include ../config.make
+
+ARFLAGS=-nologo
+CFLAGS=-nologo -Zp4 -MDd -W4 -Zi -Zl -Od -X -D__DLL__ -D__WINS__ -D__VC32__ \
+       -DINTERNAL
+EDLL=../lib/emu/edll.o
+LDFLAGS=-nologo -entry:_E32Dll -subsystem:windows -dll -debug -machine:IX86 \
+		-nodefaultlib -warn:3
+LIBS=-libpath:../lib/emu efsrv.lib euser.lib msvcxx.lib
+INCLUDE=$(INCLUDES) -Iinclude -Iinclude/epoc32 -Iinclude/internal
+DLLOBJECTS=emu/assert.o \
+		   emu/ctype.o \
+		   emu/errno.o \
+		   emu/fcntl.o \
+		   emu/fenv.o \
+		   emu/inttypes.o \
+		   emu/locale.o \
+		   emu/math.o \
+		   emu/stdio.o \
+		   emu/stdlib.o \
+		   emu/string.o \
+		   emu/unistd.o \
+		   emu/tls.o \
+		   emu/crt0.o \
+		   emu/dllinit.o 
+LIBOBJECTS=emu/setjmp.o
+
+all: install-c99
+
+clean:
+	rm -f emu/*.o emu/*.dll emu/*.lib emu/*.exp emu/*.ilk emu/*.idb 
+	rm -f emu/*.pdb *.pdb
+	rm -f *.ncb *.opt *.plg
+
+distclean: clean
+	rm -f episode.dsp episode.dsw
+
+install-c99: emu/c99.lib emu/c99.dll
+	cp -f emu/c99.lib ../lib/emu
+	cp -f emu/c99.dll ../lib/emu
+
+emu/%.dll emu/%.lib: 
+	$(MSDEVLD) $(EDLL) $(LDFLAGS) -out:emu/$*.dll -implib:emu/$*.lib \
+			   $(DLLOBJECTS) $(LIBS)
+	$(MSDEVAR) $(ARFLAGS) emu/$*.lib $(LIBOBJECTS)
+
+emu/%.o: %.c
+	$(MSDEVCC) -c $(CFLAGS) $(INCLUDE) -Fo$@ $<
+
+emu/%.o: %.cpp
+	$(MSDEVCXX) -c $(CFLAGS) $(INCLUDE) -Fo$@ $<
+
+emu/%.o: emu/%.s
+	$(MSDEVAS) -c -coff -Fo$@ $<
+
+emu/c99.dll: $(DLLOBJECTS) $(LIBOBJECTS)
+
+emu/c99.lib: $(DLLOBJECTS) $(LIBOBJECTS)
+
+emu/complex.o: override CFLAGS += -TP
+
+# vi: ai noexpandtab
+

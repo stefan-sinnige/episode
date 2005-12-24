@@ -1,0 +1,47 @@
+# Copyright (C) 2002 Stefan Sinnige.
+# 
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+# 
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+# 
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+include ../../config.make
+
+CFLAGS=-nostdinc -fno-leading-underscore -fno-builtin -mshort-load-bytes -msoft-float -mapcs-32 -mcpu=arm710 -fomit-frame-pointer -fcheck-new -fvtable-thunks  -O2
+INCLUDE=$(INCLUDES) -I.
+OBJECTS=	arm/TestSuite.o \
+		arm/TestLogger.o
+
+all: arm/libTestSuite.a
+
+clean:
+	rm -f arm/*.bas arm/*.exp arm/*.map arm/*.def
+	rm -f arm/*.o arm/*.in arm/*.a 
+
+distclean: clean
+
+arm/libTestSuite.a: $(OBJECTS)
+	$(ARMAR) cr $@ $^
+	$(ARMRANLIB) $@
+	
+arm/%.o: %.c
+	$(ARMCC) -c $(CFLAGS) $(INCLUDE) -I../../src/include/epoc32 \
+	-D__DLL__ -D__MARM__ -D__EPOC32__ -D__GCC32__ \
+	-o $@ $<
+
+arm/%.o: %.cpp
+	$(ARMCC) -c $(CFLAGS) $(INCLUDE) -I../../src/include/epoc32 \
+	-D__DLL__ -D__MARM__ -D__EPOC32__ -D__GCC32__ \
+	-o $@ $<
+
+# vi: ai noexpandtab
+

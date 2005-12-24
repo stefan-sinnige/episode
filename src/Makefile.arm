@@ -1,0 +1,101 @@
+# Copyright (C) 2002 Stefan Sinnige.
+# 
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+# 
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+# 
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+include ../config.make
+
+ARFLAGS=
+CFLAGS=-nostdinc -ffunction-sections -fno-leading-underscore -fno-builtin \
+	-fomit-frame-pointer -fcheck-new -fvtable-thunks -fno-rtti -O2 \
+	-mshort-load-bytes -msoft-float -mapcs-32 -mcpu=arm710 \
+	-D__DLL__ -D__MARM__ -D__EPOC32__ -D__GCC32__ -DINTERNAL
+EDLL=../lib/arm/edll.o
+LDFLAGS=-s -e _E32Dll --dll 
+LIBS=-L../lib/arm -lgcc -lefsrv -leuser
+LIBSEXPANDED= ../lib/arm/libgcc.a \
+	../lib/arm/libefsrv.a ../lib/arm/libeuser.a 
+INCLUDE=$(INCLUDES) -Iinclude -Iinclude/epoc32 -Iinclude/internal
+DLLOBJECTS=arm/assert.o \
+		   arm/ctype.o \
+		   arm/errno.o \
+		   arm/fcntl.o \
+		   arm/fenv.o \
+		   arm/gcc.o \
+		   arm/inttypes.o \
+		   arm/locale.o \
+		   arm/math.o \
+		   arm/setjmp.o \
+		   arm/stdio.o \
+		   arm/stdlib.o \
+		   arm/string.o \
+		   arm/unistd.o \
+		   arm/tls.o \
+		   arm/crt0.o \
+		   arm/dllinit.o \
+		   arm/math.o
+LIBOBJECTS=arm/setjmp.o
+UID3=101F7F8F
+
+all: install-c99
+
+clean:
+	rm -f arm/*.bas arm/*.exp arm/*.map arm/*.def arm/*.sis arm/*.in
+	rm -f arm/*.o arm/*.dll arm/*.a
+
+distclean: clean
+
+install-c99: arm/c99.sis arm/libc99.a
+	if ! test -d ../sis; then mkdir ../sis; fi
+	cp -f arm/c99.sis  ../sis
+	cp -f arm/libc99.a ../lib/arm
+	chmod 777 ../sis/c99.sis
+
+arm/%.sis: arm/%.dll
+	$(MAKESIS) arm/c99.pkg arm/c99.sis
+	
+arm/%.dll arm/%.a: 
+	$(ARMDLLTOOL) --output-def arm/$*.def $<
+	$(DEFTOOL) arm/$*.def
+	$(ARMLD) $(LDFLAGS) --base-file arm/$*.bas -o $@ $(EDLL) $(LDFLAGS) \
+		--whole-archive $< --no-whole-archive $(LIBS)
+	$(ARMDLLTOOL) --output-lib arm/lib$*.a --def arm/$*.def \
+		--dllname $*[$(UID3)].DLL \
+		--output-exp arm/$*.exp --base-file arm/$*.bas $(EDLL) $< \
+		$(LIBSEXPANDED)
+	$(ARMLD) $(LDFLAGS) -Map arm/$*.map -o $@ arm/$*.exp $(EDLL) $(LDFLAGS) \
+	    --whole-archive $< --no-whole-archive $(LIBS)
+	$(PETRAN) $@ $@ -nocall -uid1 0x10000079 -uid2 0x1000008d \
+		-uid3 0x$(UID3) > /dev/null
+	$(ARMAR) cr arm/lib$*.a $(LIBOBJECTS)
+
+arm/%.in: 
+	$(ARMAR) cr $@ $^
+	$(ARMRANLIB) $@
+	
+arm/%.o: %.c
+	$(ARMCC) -c $(CFLAGS) $(INCLUDE) -o $@ $<
+
+arm/%.o: %.cpp
+	$(ARMCC) -c $(CFLAGS) $(INCLUDE) -o $@ $<
+
+arm/%.o: arm/%.s
+	$(ARMAS) -o $@ $<
+
+arm/c99.in: $(DLLOBJECTS)
+
+arm/c99.dll: arm/c99.in $(LIBOBJECTS)
+
+# vi: ai ts=8 noexpandtab
+

@@ -1,0 +1,60 @@
+# Copyright (C) 2002 Stefan Sinnige.
+# 
+# This library is free software; you can redistribute it and/or
+# modify it under the terms of the GNU Lesser General Public
+# License as published by the Free Software Foundation; either
+# version 2.1 of the License, or (at your option) any later version.
+# 
+# This library is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+# Lesser General Public License for more details.
+# 
+# You should have received a copy of the GNU Lesser General Public
+# License along with this library; if not, write to the Free Software
+# Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+include ../config.make
+
+OBJECTS=	emu/ecrt0.o \
+		emu/edll.o \
+		emu/eexe.o \
+		emu/efsrv.lib \
+		emu/euser.lib \
+		emu/msvcxx.lib
+
+MSVCXXOBJECTS=	exsup.obj \
+		exsup3.obj \
+		frame.obj \
+		hooks.obj \
+		lowhelpr.obj \
+		throw.obj \
+		trnsctrl.obj \
+		typinfo.obj \
+		unhandld.obj \
+		validate.obj 
+
+all: $(OBJECTS)
+
+clean: 
+	rm -rf $(OBJECTS)
+
+distclean: 
+	rm -rf $(OBJECTS)
+
+emu/%.o: 
+	cp $(EPOCDIR)/epoc32/release/wins/rel/$*.obj $@
+
+emu/%.lib:
+	cp $(EPOCDIR)/epoc32/release/wins/rel/$*.lib $@
+
+# If the CRT sources can be located, create the minimal library that is
+# required. This ensures that we do not use the Microsoft supplied functions
+# instead of the ones we define. Otherwise, get the standard microsoft C
+# library instead.
+
+emu/msvcxx.lib:
+	cp $(MSDEVDIR)/lib/libc.lib emu/msvcxx.lib; \
+
+# vi: ai ts=8 noexpandtab
+
