@@ -60,13 +60,13 @@ fi
 
 dnl ==
 dnl == The Microsoft Visual Studio package
-dnl ==
+dnl == 
 
 AC_ARG_WITH(
     [msdev],
     [  --with-msdev=DIR        specifies the Microsoft C/C++ directory],
     msdev_search=$withval,
-    msdev_search="/cygdrive/c/progra~1/micros~1/vc98 /cygdrive/c/progra~1/micros~2/vc98 /cygdrive/c/progra~1/micros~3/vc98 /cygdrive/c/progra~1/micros~4/vc98 /cygdrive/c/progra~1/miaf9d~1/vc98")
+    msdev_search="/cygdrive/c/progra~1/micros~1/vc98 /cygdrive/c/progra~1/miaf9d~1/vc98 /cygdrive/c/progra~1/mia4c6~1")
 
 MSDEVDIR=""
 AC_MSG_CHECKING(for Microsoft C/C++)
@@ -81,27 +81,27 @@ for dir in $msdev_search; do
 done
 
 if test -z "$MSDEVDIR"; then
-    AC_MSG_WARN(Can't locate Microsoft C/C++.  Use --with-msdev to specify the directory of this package.  The development for the WINS emulator is now disabled.)
+    AC_MSG_RESULT(not found!)
     AC_SUBST(MSDEV,disabled)
+else
+    MSDEVCRTDIR=$MSDEVDIR/crt/src/intel/st_lib
+    AC_SUBST(MSDEVCRTDIR)
+
+    MSDEVCRTDIR=""
+    AC_MSG_CHECKING(for Microsoft CRT source code)
+    if test -d $MSDEVDIR/crt/src/intel/st_lib; then
+        MSDEVCRTDIR=$MSDEVDIR/crt/src/intel/st_lib;
+        AC_MSG_RESULT($MSDEVCRTDIR)
+        AC_SUBST(MSDEVCRTDIR)
+        AC_SUBST(MSDEV,enabled)
+        break
+    fi
+
+    if test -z "$MSDEVCRTDIR"; then
+        AC_MSG_RESULT(not found!)
+        AC_SUBST(MSDEV,disabled)
+    fi
 fi
-
-MSDEVCRTDIR=$MSDEVDIR/crt/src/intel/st_lib
-AC_SUBST(MSDEVCRTDIR)
-
-dnl = MSDEVCRTDIR=""
-dnl = AC_MSG_CHECKING(for Microsoft CRT source code)
-dnl = if test -d $MSDEVDIR/crt/src/intel/st_lib; then
-dnl =     MSDEVCRTDIR=$MSDEVDIR/crt/src/intel/st_lib;
-dnl =     AC_MSG_RESULT($MSDEVCRTDIR)
-dnl =     AC_SUBST(MSDEVCRTDIR)
-dnl =     AC_SUBST(MSDEV,enabled)
-dnl =     break
-dnl = fi
-
-dnl = if test -z "$MSDEVCRTDIR"; then
-dnl =     AC_MSG_ERROR(Can't locate Microsoft CRT source code.  The development for the WINS emulator is now disabled.)
-dnl =     AC_SUBST(MSDEV,disabled)
-dnl = fi
 
 dnl ==
 dnl == The Microsoft Debugging Tools
@@ -111,7 +111,7 @@ AC_ARG_WITH(
     [msdev],
     [  --with-msdebug=DIR      specifies the Microsoft Debugging Tools directory],
     msdebug_search=$withval,
-    msdebug_search="/cygdrive/c/progra~1/debugg~1 /cygdrive/c/progra~1/debugg~2")
+    msdebug_search="/cygdrive/c/progra~1/debugg~1")
 
 MSDEBUGDIR=""
 AC_MSG_CHECKING(for Microsoft Debugging Tools)
@@ -126,6 +126,7 @@ for dir in $msdebug_search; do
 done
 
 if test -z "$MSDEBUGDIR"; then
+    AC_MSG_RESULT(not found!)
     AC_SUBST(MSDEBUG,disabled)
 fi
 
@@ -316,6 +317,49 @@ else
     AC_SUBST(ARMRANLIB,'${prefix}/bin/arm-epoc-pe-ranlib.exe')
 fi
 
+dnl ==
+dnl == Check for some tools required
+dnl ==
+
+AC_CHECK_PROG(
+	[HAVE_MAKE], 
+	[make],
+	[true],
+	[false],
+	[$PATH])
+if ! $HAVE_MAKE; then
+    AC_MSG_ERROR(Missing required 'make' tool)
+fi
+
+AC_CHECK_PROG(
+	[HAVE_TAR], 
+	[tar],
+	[true],
+	[false],
+	[$PATH])
+if ! $HAVE_TAR; then
+    AC_MSG_ERROR(Missing required 'tar' tool)
+fi
+
+AC_CHECK_PROG(
+	[HAVE_PATCH], 
+	[patch],
+	[true],
+	[false],
+	[$PATH])
+if ! $HAVE_PATCH; then
+    AC_MSG_ERROR(Missing required 'patch' tool)
+fi
+
+AC_CHECK_PROG(
+	[HAVE_DIFF], 
+	[diff],
+	[true],
+	[false],
+	[$PATH])
+if ! $HAVE_DIFF; then
+    AC_MSG_ERROR(Missing required 'diff' tool)
+fi
 
 dnl ======================================================================
 dnl Checks for libraries
@@ -348,5 +392,31 @@ dnl ======================================================================
 AC_CONFIG_FILES([config.make])
 dnl AC_CONFIG_TESTDIR(tests)
 AC_OUTPUT
+
+dnl ======================================================================
+dnl Notifications
+dnl ======================================================================
+
+if test "$MSDEV" = "disabled"; then
+    echo
+    echo "    =============================================================="
+    echo "    One or more of the required Microsoft Development Environment "
+    echo "    could not be located. Either specify the correct environment "
+    echo "    with the --with-msdev option or continue without WINS emulator"
+    echo "    support"
+    echo "    =============================================================="
+fi
+
+PWD=`pwd`
+PWDSPACE=`echo $(PWD) | sed 's/ /#/g' | awk '{print index($1, "#")}'`
+if test $PWDSPACE > 0; then
+    echo
+    echo "    =============================================================="
+    echo "    The current working directory contains spaces. The building of"
+    echo "    of this package cannot handle this condition. Please move this"
+    echo "    package to a location whose full path name does not contain"
+    echo "    spaces."
+    echo "    =============================================================="
+fi
 
 dnl vi: set ai expandtab ts=2
