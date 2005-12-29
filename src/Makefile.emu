@@ -41,7 +41,10 @@ DLLOBJECTS=emu/assert.o \
 		   emu/dllinit.o 
 LIBOBJECTS=emu/setjmp.o
 
-all: install-c99
+all: 
+	if test "$(MSDEV)" != "disabled"; then \
+		$(MAKE) -f Makefile.emu install-c99; \
+	fi
 
 clean:
 	rm -f emu/*.o emu/*.dll emu/*.lib emu/*.exp emu/*.ilk emu/*.idb 

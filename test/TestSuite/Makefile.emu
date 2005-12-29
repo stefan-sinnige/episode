@@ -22,7 +22,10 @@ INCLUDE=$(INCLUDES) -I.
 OBJECTS=	emu/TestSuite.o \
 		emu/TestLogger.o
 
-all: emu/TestSuite.lib
+all:
+	if test "$(MSDEV)" != "disabled"; then \
+		$(MAKE) -f Makefile.emu emu/TestSuite.lib; \
+	fi
 
 clean:
 	rm -f emu/*.o emu/*.lib emu/*.idb emu/*.ilk emu/*.pdb *.pdb

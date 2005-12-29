@@ -34,7 +34,12 @@ MSVCXXOBJECTS=	exsup.obj \
 		unhandld.obj \
 		validate.obj 
 
-all: $(OBJECTS)
+all:
+	if test "$(MSDEV)" != "disabled"; then \
+		$(MAKE) -f Makefile.emu install-emu; \
+	fi
+
+install-emu: $(OBJECTS)
 
 clean: 
 	rm -rf $(OBJECTS)

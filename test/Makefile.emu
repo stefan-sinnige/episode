@@ -44,7 +44,12 @@ OBJECTS=	emu/test.o \
 		emu/test-stdio.o \
 		emu/test-stdlib.o \
 
-all: prerequisites emu/test.exe emu/test-assert.exe
+all:
+	if test "$(MSDEV)" != "disabled"; then \
+		$(MAKE) -f Makefile.emu unittest; \
+	fi
+
+unittest: prerequisites emu/test.exe emu/test-assert.exe
 
 run: emu/test.exe
 	cp ../lib/emu/c99.dll $(EMUDIR)
