@@ -409,7 +409,7 @@ fi
 
 PWD=`pwd`
 PWDSPACE=`echo $(PWD) | sed 's/ /#/g' | awk '{print index($1, "#")}'`
-if test $PWDSPACE > 0; then
+if test "$PWDSPACE" != "0"; then
     echo
     echo "    =============================================================="
     echo "    The current working directory contains spaces. The building of"
