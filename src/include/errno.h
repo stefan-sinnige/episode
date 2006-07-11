@@ -21,8 +21,6 @@
 #ifndef __ERRNO_H__
 #define __ERRNO_H__
 
-#include <epoc32/errno.h>
-
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -68,7 +68,7 @@ run-debug: emu/test.exe
 	$(MSDEBUGGER) -ee c++ -Q \
 	 -i `cygpath -w -s $(EMUDIR)` \
 	 -srcpath "`cygpath -w -s $(CURDIR)`;`cygpath -w -s $(CURDIR)/../src`" \
-	 -c ".open test.c" \
+	 -c ".open test.cpp" \
 	 `cygpath -w -s $(EMUDIR)/test.exe` 
 
 clean:
@@ -86,7 +86,7 @@ emu/%.o: %.c
 
 emu/%.o: %.cpp
 	$(MSDEVCC) -c $(CFLAGS) $(INCLUDE) \
-	-D__DLL__ -D__WINS__ -D__VC32__ -I../src/include/epoc32 \
+	-D__DLL__ -D__WINS__ -D__VC32__ -I`cygpath -w -s $(EPOCINCLUDE)` \
 	-Fo$@ $<
 
 emu/test-assert.exe: emu/test-assert.o

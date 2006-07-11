@@ -17,8 +17,8 @@
  */
 
 #include <TestLogger.h>
-#include "../../src/include/epoc32/e32cons.h"
-#include "../../src/include/epoc32/f32file.h"
+#include <e32cons.h>
+#include <f32file.h>
 
 static int   logInitialized_ = 0;
 static RFs   logSession_;

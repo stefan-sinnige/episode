@@ -26,7 +26,7 @@ LDFLAGS=-s -e _E32Dll --dll
 LIBS=-L../lib/arm -lgcc -lefsrv -leuser
 LIBSEXPANDED= ../lib/arm/libgcc.a \
 	../lib/arm/libefsrv.a ../lib/arm/libeuser.a 
-INCLUDE=$(INCLUDES) -Iinclude -Iinclude/epoc32 -Iinclude/internal
+INCLUDE=$(INCLUDES) -Iinclude -I$(EPOCINCLUDE) -Iinclude/internal
 DLLOBJECTS=arm/assert.o \
 		   arm/ctype.o \
 		   arm/errno.o \

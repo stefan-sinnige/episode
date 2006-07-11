@@ -72,7 +72,7 @@ arm/%.o: %.c
 
 arm/%.o: %.cpp
 	$(ARMCC) -c $(CFLAGS) $(INCLUDE) \
-	-D__DLL__ -D__MARM__ -D__EPOC32__ -D__GCC32__ -I../src/include/epoc32 \
+	-D__DLL__ -D__MARM__ -D__EPOC32__ -D__GCC32__ -I$(EPOCINCLUDE) \
 	-o $@ $<
 
 arm/test.in: $(TESTOBJS) 

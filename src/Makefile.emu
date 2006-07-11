@@ -23,7 +23,7 @@ EDLL=../lib/emu/edll.o
 LDFLAGS=-nologo -entry:_E32Dll -subsystem:windows -dll -debug -machine:IX86 \
 		-nodefaultlib -warn:3
 LIBS=-libpath:../lib/emu efsrv.lib euser.lib msvcxx.lib
-INCLUDE=$(INCLUDES) -Iinclude -Iinclude/epoc32 -Iinclude/internal
+INCLUDE=$(INCLUDES) -Iinclude -I`cygpath -w -s $(EPOCINCLUDE)` -Iinclude/internal
 DLLOBJECTS=emu/assert.o \
 		   emu/ctype.o \
 		   emu/errno.o \

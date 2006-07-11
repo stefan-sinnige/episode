@@ -58,6 +58,9 @@ if test -z "$EPOCDIR"; then
     AC_MSG_ERROR(Can't locate the Symbian EPOC C++ SDK.  Use --with-epoc to specify the root directory of this package.)
 fi
 
+EPOCINCLUDE=$EPOCDIR/EPOC32/Include
+AC_SUBST(EPOCINCLUDE)
+
 dnl ==
 dnl == The Microsoft Visual Studio package
 dnl == 

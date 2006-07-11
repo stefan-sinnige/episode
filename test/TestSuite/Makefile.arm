@@ -34,12 +34,12 @@ arm/libTestSuite.a: $(OBJECTS)
 	$(ARMRANLIB) $@
 	
 arm/%.o: %.c
-	$(ARMCC) -c $(CFLAGS) $(INCLUDE) -I../../src/include/epoc32 \
+	$(ARMCC) -c $(CFLAGS) $(INCLUDE) -I$(EPOCINCLUDE) \
 	-D__DLL__ -D__MARM__ -D__EPOC32__ -D__GCC32__ \
 	-o $@ $<
 
 arm/%.o: %.cpp
-	$(ARMCC) -c $(CFLAGS) $(INCLUDE) -I../../src/include/epoc32 \
+	$(ARMCC) -c $(CFLAGS) $(INCLUDE) -I$(EPOCINCLUDE) \
 	-D__DLL__ -D__MARM__ -D__EPOC32__ -D__GCC32__ \
 	-o $@ $<
 

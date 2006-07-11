@@ -1179,6 +1179,9 @@ echo "$as_me: error: Can't locate the Symbian EPOC C++ SDK.  Use --with-epoc to 
    { (exit 1); exit 1; }; }
 fi
 
+EPOCINCLUDE=$EPOCDIR/EPOC32/Include
+
+
 
 
 # Check whether --with-msdev or --without-msdev was given.
@@ -2717,6 +2720,7 @@ s,@ECHO_N@,$ECHO_N,;t t
 s,@ECHO_T@,$ECHO_T,;t t
 s,@LIBS@,$LIBS,;t t
 s,@EPOCDIR@,$EPOCDIR,;t t
+s,@EPOCINCLUDE@,$EPOCINCLUDE,;t t
 s,@MSDEVDIR@,$MSDEVDIR,;t t
 s,@MSDEV@,$MSDEV,;t t
 s,@MSDEVCRTDIR@,$MSDEVCRTDIR,;t t

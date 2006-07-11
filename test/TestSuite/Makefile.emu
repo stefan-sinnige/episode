@@ -38,12 +38,12 @@ emu/TestSuite.lib: $(OBJECTS)
 	$(MSDEVAR) -out:$@ $^ 
 
 emu/%.o: %.c
-	$(MSDEVCC) -c $(CFLAGS) $(INCLUDE) -I../../src/include/epoc32 \
+	$(MSDEVCC) -c $(CFLAGS) $(INCLUDE) -I`cygpath -w -s $(EPOCINCLUDE)` \
 	-D__DLL__ -D__WINS__ -D__VC32__ \
 	-Fo$@ $<
 
 emu/%.o: %.cpp
-	$(MSDEVCC) -c $(CFLAGS) $(INCLUDE) -I../../src/include/epoc32 \
+	$(MSDEVCC) -c $(CFLAGS) $(INCLUDE) -I`cygpath -w -s $(EPOCINCLUDE)` \
 	-D__DLL__ -D__WINS__ -D__VC32__ \
 	-Fo$@ $<
 

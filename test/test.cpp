@@ -20,8 +20,9 @@
 #pragma warning(disable:4100)
 #endif
 
-#include "../src/include/epoc32/e32cons.h"
-#include "../src/include/epoc32/f32file.h"
+#include <e32cons.h>
+#include <f32file.h>
+
 #include <TestSuite.h>
 
 extern "C" void test_ctype(struct TestSuite*);

@@ -24,6 +24,7 @@ prefix=@prefix@
 #===========================================================================
 
 EPOCDIR=@EPOCDIR@
+EPOCINCLUDE=@EPOCINCLUDE@
 DEFTOOL=@DEFTOOL@
 MAKESIS=@MAKESIS@
 PETRAN=@PETRAN@
